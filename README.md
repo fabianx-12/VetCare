@@ -14,13 +14,13 @@ Abrir http://localhost:3000/api/pets
 
 
 
-\- Jose Alberto Amaya Lopez
+- Jose Alberto Amaya Lopez
 
-\- Luis Santiago García Contreras
+- Luis Santiago García Contreras
 
-\- Janier Giancarlo Gómez Pabón
+- Janier Giancarlo Gómez Pabón
 
-\- Fabian Sneider Caceres Rincon
+- Fabian Sneider Caceres Rincon
 
 
 
