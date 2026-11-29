@@ -65,6 +65,7 @@
 - Archivos estáticos en `public/` (servidos con `express.static('public')`): `index.html` (listado), `form.html` (crear/editar), `reportes.html`, más `css/` y `js/`.
 - `fetch` a la API; mostrar al usuario los mensajes de `error` que devuelve el servidor (en especial el 409 al eliminar).
 - Validaciones en el navegador además de las del servidor. Textos de la interfaz en español.
+- Requisitos del docente para las pantallas: tabla con **nombres legibles, no ids** (dueño, raza, especie); **buscador** por al menos un campo; listas desplegables que **salen de la base**; **confirmación antes de eliminar**; **mensajes claros de éxito y de error**; la app no debe caerse. El diseño visual no se califica: prioriza que funcione.
 
 ## Forma de trabajar
 
