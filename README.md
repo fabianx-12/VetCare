@@ -21,6 +21,7 @@
 - [Instalación y puesta en marcha](#instalación-y-puesta-en-marcha)
 - [Documentación de la API](#documentación-de-la-api)
 - [Flujo funcional y manejo de errores](#flujo-funcional-y-manejo-de-errores)
+- [Organización del equipo](#organización-del-equipo)
 - [Integrantes](#integrantes)
 
 ---
@@ -301,6 +302,25 @@ El diagrama de flujo de usuario define la interacción desde el listado principa
 
 - **Restricciones `UNIQUE` y `CHECK`:** validan en base de datos la unicidad de documentos/correos/SKU y reglas de dominio (sexo, estados de cita, peso mayor a cero, stock no negativo).
 - **Integridad referencial (`23503`):** al intentar eliminar una mascota con citas o vacunas asociadas, PostgreSQL bloquea la operación mediante llave foránea para proteger el historial clínico.
+
+---
+
+## Organización del equipo
+
+- **Tablero Kanban:** https://github.com/users/SantiagoGarcia1810/projects/1
+- **Tareas:** [issues del repositorio](https://github.com/fabianx-12/VetCare/issues), cada una con responsable, etiqueta y fecha meta.
+- **Reglas para trabajar (y para la IA que use cada uno):** [`AGENTS.md`](./AGENTS.md)
+
+| Integrante | Rol | Issues |
+| :--- | :--- | :--- |
+| Jose Alberto Amaya Lopez | Backend de lectura (`GET /:id`, búsqueda) y reportes 1 y 2 | #1, #6, #11, #13, #14 |
+| Fabian Sneider Caceres Rincon | Backend de escritura (`POST`, `PUT`, `DELETE`), validaciones, `sql/crud.sql` y revisión de PRs | #2, #7, #8, #12, #14 |
+| Luis Santiago García Contreras | Pantalla de listado, página de reportes y reportes 3 y 4 | #4, #6, #9, #11, #13, #14 |
+| Janier Giancarlo Gómez Pabón | Formulario, catálogos de clientes y razas, README y guion de la demo | #3, #5, #10, #12, #15 |
+
+**Fechas:** 3 dic (GET /:id, POST, maquetas, borrador de reportes) · 6 dic (PUT, DELETE, pantallas conectadas) · **8 dic Avance 2** · 9 dic (búsqueda, validaciones, reportes, `sql/`, README) · **10 dic entrega final** (#16, demo en la que todos explican su SQL).
+
+**Flujo:** issue a *En curso* → rama `feature/...` → PR con `Closes #N` → *En revisión* → revisión de un compañero → merge → *Hecho*.
 
 ---
 
