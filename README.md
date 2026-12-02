@@ -1,6 +1,6 @@
 # VetCare
 
-> Sistema de gestión integral para clínica veterinaria: API REST en Node.js + Express sobre PostgreSQL 16+ (Neon) con diseño relacional normalizado, control de acceso por mínimo privilegio y SQL escrito a mano.
+> Sistema de gestión integral para clínica veterinaria: API REST en Node.js + Express y frontend modular desacoplado sobre PostgreSQL 16+ (Neon) con diseño relacional normalizado, control de acceso por mínimo privilegio y SQL escrito a mano.
 
 ![Node.js](https://img.shields.io/badge/Node.js-Express%205.3-339933?logo=node.js&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2B%20(Neon)-4169E1?logo=postgresql&logoColor=white)
@@ -38,15 +38,16 @@
 
 ## Estado actual y alcance
 
-El repositorio contiene la **base de datos relacional completa** (16 tablas, roles, permisos y datos semilla) junto con la **implementación inicial del backend para el Grupo 1 (tabla `pets`)**:
+El repositorio separa de forma independiente el **backend**, el **frontend**, los **scripts de base de datos** y la **documentación técnica**:
 
 | Componente | Estado | Detalle |
 | :--- | :--- | :--- |
-| Scripts DDL, roles, permisos y seed | Implementado | 4 scripts SQL en [`scripts/ddl/`](./scripts/ddl/) para PostgreSQL 16+ (Neon) |
-| Modelos y diagramas de diseño | Implementado | Arquitectura, modelo ER y flujo de usuario en [`models/`](./models/) |
-| Conexión a PostgreSQL (`pg.Pool`) | Implementado | [`db/pool.js`](./db/pool.js) con carga de variables desde `.env` |
-| Servidor Express y consulta de mascotas | Implementado | [`server.js`](./server.js) y `GET /api/pets` en [`routes/pets.js`](./routes/pets.js) |
-| CRUD completo, frontend y reportes | Proyectado | Documentado en los diagramas de [`models/`](./models/) para las siguientes iteraciones |
+| Scripts DDL, roles, permisos y seed | Implementado | 4 scripts SQL en [`database/ddl/`](./database/ddl/) para PostgreSQL 16+ (Neon) |
+| Modelos y diagramas de diseño | Implementado | Arquitectura, modelo ER y flujo de usuario en [`docs/diagrams/`](./docs/diagrams/) |
+| Backend (Express + `pg.Pool`) | Implementado | Arquitectura por capas en [`backend/`](./backend/) (`config/pool.js`, `controllers/`, `routes/`, `middlewares/`, `app.js`, `server.js`) |
+| Endpoints activos | Implementado | `GET /api/health` y `GET /api/pets` |
+| Frontend desacoplado | Implementado (base) | Vista de listado de mascotas con filtro local en [`frontend/`](./frontend/) consumiendo la API vía `fetch()` |
+| CRUD completo y reportes | Proyectado | Documentado en [`docs/diagrams/`](./docs/diagrams/) para las siguientes iteraciones |
 
 ---
 
@@ -54,9 +55,10 @@ El repositorio contiene la **base de datos relacional completa** (16 tablas, rol
 
 | Capa | Tecnología | Versión / Notas |
 | :--- | :--- | :--- |
-| **Entorno / Backend** | Node.js + Express | `express@^5.3.0` |
+| **Backend** | Node.js + Express | `express@^5.3.0` |
 | **Acceso a datos** | `node-postgres` (`pg`) | `pg@^8.23.1` — consultas SQL escritas a mano (sin ORM) |
 | **Configuración** | `dotenv` | `dotenv@^18.0.10` |
+| **Frontend** | HTML5 + CSS3 + JavaScript (ES Modules) | Cliente desacoplado mediante `fetch()` |
 | **Base de datos** | PostgreSQL 16+ (Neon) | Esquema dedicado `vetcare`, conexión SSL (`sslmode=verify-full`) |
 
 ---
@@ -65,13 +67,14 @@ El repositorio contiene la **base de datos relacional completa** (16 tablas, rol
 
 La aplicación sigue una arquitectura cliente-servidor desacoplada en tres capas (Frontend en navegador, API REST en Node.js + Express y PostgreSQL en la nube con Neon):
 
-![Arquitectura de VetCare](./models/arquitectura.png)
+![Arquitectura de VetCare](./docs/diagrams/arquitectura.png)
 
 ### Principios de diseño
 
-1. **Sin ORM ni concatenación de strings:** las consultas SQL se escriben manualmente y se parametrizan (`$1`, `$2`, ...) a través del pool de conexiones `pg`.
-2. **Separación de credenciales:** la cadena de conexión se define exclusivamente en `.env` (excluido del repositorio mediante `.gitignore`), utilizando [`.env.example`](./.env.example) como plantilla.
-3. **Separación por capas:** [`routes/`](./routes/) define los enrutadores `/api/...`, [`db/`](./db/) administra el pool de conexiones y, conforme crezca la API, la validación y lógica de respuesta se organiza en `controllers/`.
+1. **Separación backend / frontend:** el backend expone únicamente la API REST bajo `/api`, mientras que el frontend reside en [`frontend/`](./frontend/) como aplicación cliente independiente.
+2. **Sin ORM ni concatenación de strings:** las consultas SQL se escriben manualmente y se parametrizan (`$1`, `$2`, ...) usando el pool de [`backend/src/config/pool.js`](./backend/src/config/pool.js).
+3. **Separación de responsabilidades en backend:** [`routes/`](./backend/src/routes/) define los endpoints, [`controllers/`](./backend/src/controllers/) ejecuta las consultas y responde, [`middlewares/`](./backend/src/middlewares/) centraliza errores y `404`, y [`config/`](./backend/src/config/) gestiona la conexión a PostgreSQL.
+4. **Separación de credenciales:** la cadena de conexión vive únicamente en `backend/.env` (ignorado por Git), usando [`backend/.env.example`](./backend/.env.example) como plantilla.
 
 ---
 
@@ -79,7 +82,7 @@ La aplicación sigue una arquitectura cliente-servidor desacoplada en tres capas
 
 Toda la estructura reside dentro del esquema **`vetcare`** en la base de datos **`vetcare`** (nada se crea en `public`). El esquema cuenta con **16 tablas** agrupadas en **4 módulos**:
 
-![Modelo Entidad-Relación de VetCare](./models/modelo_er.png)
+![Modelo Entidad-Relación de VetCare](./docs/diagrams/modelo_er.png)
 
 ### Resumen de módulos y tablas
 
@@ -102,20 +105,20 @@ Toda la estructura reside dentro del esquema **`vetcare`** en la base de datos *
 | | `vetcare.sales` | Cabecera de ventas (`payment_method`: `'Efectivo'` \| `'Tarjeta'` \| `'Transferencia'` \| `'Nequi'`) | 110 |
 | | `vetcare.sale_items` | Detalle N:M de productos por venta (`quantity > 0`, `unit_price > 0`) | 194 |
 
-> **Nota sobre los datos semilla ([`02_seed.sql`](./scripts/ddl/02_seed.sql)):** los datos ficticios (fecha de referencia `23/11/2026`) incluyen intencionalmente clientes sin mascotas, mascotas sin citas ni vacunas registradas, productos sin ventas y citas tanto programadas como canceladas para validar consultas con `LEFT JOIN` y filtros de estado.
+> **Nota sobre los datos semilla ([`02_seed.sql`](./database/ddl/02_seed.sql)):** los datos ficticios (fecha de referencia `23/11/2026`) incluyen intencionalmente clientes sin mascotas, mascotas sin citas ni vacunas registradas, productos sin ventas y citas tanto programadas como canceladas para validar consultas con `LEFT JOIN` y filtros de estado.
 
 ---
 
 ## Seguridad y roles en base de datos
 
-El acceso a PostgreSQL aplica el **principio de mínimo privilegio** mediante dos roles configurados en [`00_database_roles.sql`](./scripts/ddl/00_database_roles.sql) y [`03_permissions.sql`](./scripts/ddl/03_permissions.sql):
+El acceso a PostgreSQL aplica el **principio de mínimo privilegio** mediante dos roles configurados en [`00_database_roles.sql`](./database/ddl/00_database_roles.sql) y [`03_permissions.sql`](./database/ddl/03_permissions.sql):
 
 | Rol | Propósito | Alcance y permisos |
 | :--- | :--- | :--- |
 | **`vetcare_admin`** | Administración / DBA | Dueño de la base de datos `vetcare` y del esquema `vetcare`. Ejecuta DDL, carga datos iniciales y otorga privilegios. **Nunca lo usa la aplicación.** |
 | **`vetcare_app`** | Backend (API REST) | Tiene `search_path = vetcare`, permiso `CONNECT` sobre `vetcare`, `USAGE` sobre el esquema `vetcare` y únicamente `SELECT, INSERT, UPDATE, DELETE` sobre las tablas (además de `USAGE, SELECT` en secuencias y privilegios por defecto). **No puede crear, alterar, truncar ni eliminar tablas.** |
 
-Adicionalmente, el script [`01_schema.sql`](./scripts/ddl/01_schema.sql) revoca el permiso `CREATE ON SCHEMA public` para `PUBLIC`, evitando la creación accidental de objetos fuera del esquema `vetcare`.
+Adicionalmente, el script [`01_schema.sql`](./database/ddl/01_schema.sql) revoca el permiso `CREATE ON SCHEMA public` para `PUBLIC`, evitando la creación accidental de objetos fuera del esquema `vetcare`.
 
 ---
 
@@ -123,29 +126,50 @@ Adicionalmente, el script [`01_schema.sql`](./scripts/ddl/01_schema.sql) revoca 
 
 ```text
 VetCare/
-├── db/
-│   └── pool.js                      # Pool de conexiones PostgreSQL (lee DATABASE_URL de .env)
-├── models/
-│   ├── arquitectura.png             # Diagrama de arquitectura (también disponible en .svg)
-│   ├── arquitectura.svg
-│   ├── flujo_usuario.png            # Flujo de navegación, validaciones y errores (también en .svg)
-│   ├── flujo_usuario.svg
-│   ├── modelo_er.png                # Diagrama Entidad-Relación de las 16 tablas (también en .svg)
-│   └── modelo_er.svg
-├── routes/
-│   └── pets.js                      # Endpoint GET /api/pets
-├── scripts/
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── pool.js              # Pool de conexiones PostgreSQL (lee backend/.env)
+│   │   ├── controllers/
+│   │   │   └── pets.controller.js   # Controladores del módulo de mascotas
+│   │   ├── middlewares/
+│   │   │   └── errorHandler.js      # Manejo centralizado de 404 y errores de PostgreSQL
+│   │   ├── routes/
+│   │   │   ├── index.js             # Enrutador principal /api (/health y módulos)
+│   │   │   └── pets.routes.js       # Rutas del recurso /api/pets
+│   │   ├── app.js                   # Configuración de Express (CORS, JSON y rutas)
+│   │   └── server.js                # Punto de entrada y cierre controlado del servidor
+│   ├── .env.example                 # Plantilla de variables de entorno
+│   ├── package.json                 # Dependencias y scripts del backend
+│   └── package-lock.json
+├── frontend/
+│   ├── assets/                      # Recursos estáticos (imágenes, íconos)
+│   ├── css/
+│   │   └── styles.css               # Hoja de estilos principal
+│   ├── js/
+│   │   ├── api/
+│   │   │   ├── client.js            # Cliente HTTP base con fetch()
+│   │   │   └── pets.api.js          # Llamadas al recurso /api/pets
+│   │   └── pages/
+│   │       └── pets.page.js         # Lógica e interacción de la vista principal
+│   ├── pages/                       # Vistas HTML adicionales (formularios, reportes)
+│   └── index.html                   # Vista principal: listado de mascotas
+├── database/
 │   └── ddl/
 │       ├── 00_database_roles.sql    # Creación de roles (vetcare_admin, vetcare_app) y BD vetcare
 │       ├── 01_schema.sql            # Creación del esquema vetcare y sus 16 tablas
 │       ├── 02_seed.sql              # Inserción de datos iniciales de prueba
 │       └── 03_permissions.sql       # Asignación de permisos mínimos a vetcare_app y verificación
-├── .env.example                     # Plantilla de conexión para vetcare_app
+├── docs/
+│   └── diagrams/
+│       ├── arquitectura.png         # Diagrama de arquitectura (también en .svg)
+│       ├── arquitectura.svg
+│       ├── flujo_usuario.png        # Flujo de navegación y manejo de errores (también en .svg)
+│       ├── flujo_usuario.svg
+│       ├── modelo_er.png            # Diagrama Entidad-Relación (también en .svg)
+│       └── modelo_er.svg
 ├── .gitignore
-├── package.json
-├── package-lock.json
-├── README.md
-└── server.js                        # Punto de entrada de la aplicación Express
+└── README.md
 ```
 
 ---
@@ -154,103 +178,108 @@ VetCare/
 
 ### Prerrequisitos
 
-- **Node.js** (v18 o superior recomendado; compatible con Express 5) y **npm**.
+- **Node.js** (v18 o superior; compatible con Express 5) y **npm**.
 - Una instancia de **PostgreSQL 16+** (por ejemplo, **Neon**) y un cliente SQL como `psql` o el SQL Editor de Neon.
 
-### 1. Clonar el repositorio e instalar dependencias
+### 1. Clonar el repositorio
 
 ```bash
 git clone <URL_DEL_REPOSITORIO>
 cd VetCare
-npm install
 ```
 
 ### 2. Provisionar la base de datos
 
-Ejecuta los scripts de [`scripts/ddl/`](./scripts/ddl/) en el **orden estricto** indicado a continuación:
+Ejecuta los scripts de [`database/ddl/`](./database/ddl/) en el **orden estricto** indicado a continuación:
 
 > **Advertencia:** antes de ejecutar `00_database_roles.sql`, actualiza las contraseñas de `vetcare_admin` y `vetcare_app` dentro del archivo (Neon exige mínimo 12 caracteres con mayúsculas, minúsculas, números y símbolos). Ten en cuenta que los scripts `00` y `01` eliminan y recrean la base/esquema si ya existen.
 
 1. **Roles y base de datos** (conectado a la base por defecto, p. ej. `neondb`, con el rol dueño del proyecto como `neondb_owner`):
 
    ```bash
-   psql "<URL_CONEXION_NEONDB_OWNER>" -f scripts/ddl/00_database_roles.sql
+   psql "<URL_CONEXION_NEONDB_OWNER>" -f database/ddl/00_database_roles.sql
    ```
 
 2. **Esquema y tablas** (conectado ya a la base de datos `vetcare`):
 
    ```bash
-   psql "<URL_CONEXION_BD_VETCARE>" -f scripts/ddl/01_schema.sql
+   psql "<URL_CONEXION_BD_VETCARE>" -f database/ddl/01_schema.sql
    ```
 
 3. **Datos iniciales**:
 
    ```bash
-   psql "<URL_CONEXION_BD_VETCARE>" -f scripts/ddl/02_seed.sql
+   psql "<URL_CONEXION_BD_VETCARE>" -f database/ddl/02_seed.sql
    ```
 
 4. **Permisos de aplicación y verificación**:
 
    ```bash
-   psql "<URL_CONEXION_BD_VETCARE>" -f scripts/ddl/03_permissions.sql
+   psql "<URL_CONEXION_BD_VETCARE>" -f database/ddl/03_permissions.sql
    ```
 
-   Al finalizar, el script `03_permissions.sql` consulta `information_schema.role_table_grants` para confirmar que `vetcare_app` cuenta únicamente con `DELETE, INSERT, SELECT, UPDATE` sobre las 16 tablas.
+### 3. Configurar e iniciar el backend
 
-### 3. Configurar variables de entorno
+1. Entra a la carpeta `backend/` e instala las dependencias:
 
-Copia [`.env.example`](./.env.example) a `.env` y completa la cadena de conexión usando el usuario **`vetcare_app`** (nunca `vetcare_admin`):
+   ```bash
+   cd backend
+   npm install
+   ```
+
+2. Crea el archivo `backend/.env` a partir de [`backend/.env.example`](./backend/.env.example) utilizando las credenciales del rol **`vetcare_app`**:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   ```env
+   PORT=3000
+   DATABASE_URL=postgresql://vetcare_app:TU_CLAVE@TU_HOST/vetcare?sslmode=verify-full
+   CORS_ORIGIN=*
+   ```
+
+3. Inicia el servidor:
+
+   ```bash
+   npm start
+   ```
+
+   El backend quedará escuchando en `http://localhost:3000` (endpoint principal en `http://localhost:3000/api/pets`).
+
+### 4. Ejecutar el frontend
+
+En otra terminal, sirve la carpeta [`frontend/`](./frontend/) con cualquier servidor estático local (por ejemplo, la extensión **Live Server** de VS Code o Python):
 
 ```bash
-cp .env.example .env
+cd frontend
+python3 -m http.server 5500
 ```
 
-Contenido de `.env`:
-
-```env
-DATABASE_URL=postgresql://vetcare_app:TU_CLAVE@TU_HOST/vetcare?sslmode=verify-full
-# Opcional (por defecto 3000 en server.js)
-# PORT=3000
-```
-
-### 4. Iniciar el servidor
-
-```bash
-npm start
-```
-
-El servidor quedará escuchando en `http://localhost:3000` (o en el puerto definido en `PORT`):
-
-```text
-Servidor en http://localhost:3000/api/pets
-```
+Luego abre `http://localhost:5500` en el navegador.
 
 ---
 
 ## Documentación de la API
 
-**URL base local:** `http://localhost:3000`
+**URL base local:** `http://localhost:3000/api`
 
 ### Endpoints implementados
+
+#### `GET /api/health`
+
+Verifica el estado del servicio backend:
+
+```json
+{
+  "status": "ok",
+  "service": "vetcare-backend"
+}
+```
 
 #### `GET /api/pets`
 
 Retorna el listado completo de mascotas registradas, ordenadas por `p.id`, enriquecido mediante `JOIN` con el nombre completo de su dueño, su raza y su especie.
-
-**Consulta SQL ejecutada:**
-
-```sql
-SELECT p.id,
-       p.name AS mascota,
-       c.first_name || ' ' || c.last_name AS dueno,
-       b.name AS raza,
-       s.name AS especie
-FROM vetcare.pets p
-JOIN vetcare.clients c ON c.id = p.client_id
-JOIN vetcare.breeds  b ON b.id = p.breed_id
-JOIN vetcare.species s ON s.id = b.species_id
-ORDER BY p.id
-```
 
 **Ejemplo de petición:**
 
@@ -282,7 +311,7 @@ curl http://localhost:3000/api/pets
 
 ### Endpoints proyectados en el diseño
 
-De acuerdo con el flujo de usuario en [`models/flujo_usuario.png`](./models/flujo_usuario.png), las siguientes rutas forman parte de la especificación para completar el módulo y sus reportes:
+De acuerdo con el flujo de usuario en [`docs/diagrams/flujo_usuario.png`](./docs/diagrams/flujo_usuario.png), las siguientes rutas forman parte de la especificación para completar el módulo y sus reportes:
 
 - `GET /api/pets?q=...` — búsqueda/filtrado por nombre (`WHERE p.name ILIKE $1`)
 - `GET /api/pets/:id` — detalle de una mascota para edición
@@ -296,11 +325,11 @@ De acuerdo con el flujo de usuario en [`models/flujo_usuario.png`](./models/fluj
 
 ## Flujo funcional y manejo de errores
 
-El diagrama de flujo de usuario define la interacción desde el listado principal hacia creación, edición, búsqueda, eliminación y reportes, contemplando validación previa y captura de códigos de error propios de PostgreSQL:
+El diagrama de flujo de usuario define la interacción desde el listado principal hacia creación, edición, búsqueda, eliminación y reportes, contemplando validación previa y captura de códigos de error propios de PostgreSQL en [`errorHandler.js`](./backend/src/middlewares/errorHandler.js):
 
-![Flujo de usuario de VetCare](./models/flujo_usuario.png)
+![Flujo de usuario de VetCare](./docs/diagrams/flujo_usuario.png)
 
-- **Restricciones `UNIQUE` y `CHECK`:** validan en base de datos la unicidad de documentos/correos/SKU y reglas de dominio (sexo, estados de cita, peso mayor a cero, stock no negativo).
+- **Restricciones `UNIQUE` (`23505`) y `CHECK` (`23514`):** validan unicidad de documentos/correos/SKU y reglas de dominio (sexo, estados de cita, peso mayor a cero, stock no negativo).
 - **Integridad referencial (`23503`):** al intentar eliminar una mascota con citas o vacunas asociadas, PostgreSQL bloquea la operación mediante llave foránea para proteger el historial clínico.
 
 ---
