@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VetCare — Gestión de Mascotas</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__content">
+        <div>
+          <h1 class="brand">VetCare</h1>
+          <p class="subtitle">Sistema de gestión clínica veterinaria</p>
+        </div>
+        <nav class="nav" aria-label="Navegación principal">
+          <a href="./index.html" class="nav__link nav__link--active">Mascotas</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Listado de Mascotas</h2>
+            <p class="muted">Pacientes registrados con su propietario, raza y especie</p>
+          </div>
+          <div class="toolbar">
+            <input
+              id="search-input"
+              type="search"
+              class="input"
+              placeholder="Buscar por mascota, dueño, raza o especie..."
+              aria-label="Buscar mascotas"
+            />
+            <button id="reload-btn" type="button" class="btn">Actualizar</button>
+          </div>
+        </div>
+
+        <div id="status-banner" class="status" hidden></div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Mascota</th>
+                <th>Dueño</th>
+                <th>Raza</th>
+                <th>Especie</th>
+              </tr>
+            </thead>
+            <tbody id="pets-tbody">
+              <tr>
+                <td colspan="5" class="table__empty">Cargando mascotas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/pages/pets.page.js"></script>
+  </body>
+</html>
