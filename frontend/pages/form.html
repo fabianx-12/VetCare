@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VetCare — Formulario de Mascota</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+    <link rel="stylesheet" href="../css/form.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__content">
+        <div>
+          <h1 class="brand">VetCare</h1>
+          <p class="subtitle">Sistema de gestión clínica veterinaria</p>
+        </div>
+        <nav class="nav" aria-label="Navegación principal">
+          <a href="../index.html" class="nav__link">Mascotas</a>
+          <a href="./form.html" class="nav__link nav__link--active">Formulario</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="card form-card">
+        <div class="card__header">
+          <div>
+            <!-- Mascota nueva: "Nueva mascota". Edición: "Editar mascota" -->
+            <h2 id="form-title">Nueva mascota</h2>
+            <p class="muted">Los campos marcados con * son obligatorios</p>
+          </div>
+        </div>
+
+        <!-- Mensajes de éxito y de error del servidor -->
+        <div id="status-banner" class="status" role="alert" hidden></div>
+
+        <form id="pet-form" novalidate>
+          <!-- Vacío al crear; con el id de la mascota al editar -->
+          <input type="hidden" id="pet-id" name="id" />
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="name">Nombre de la mascota *</label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                class="input"
+                maxlength="60"
+                required
+                placeholder="Ej.: Luna"
+              />
+              <p class="field__error" id="name-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="client_id">Dueño *</label>
+              <!-- Las opciones salen de GET /api/clients -->
+              <select id="client_id" name="client_id" class="input" required>
+                <option value="">Cargando dueños...</option>
+              </select>
+              <p class="field__error" id="client_id-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="breed_id">Raza *</label>
+              <!-- Las opciones salen de GET /api/breeds -->
+              <select id="breed_id" name="breed_id" class="input" required>
+                <option value="">Cargando razas...</option>
+              </select>
+              <p class="field__error" id="breed_id-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="sex">Sexo *</label>
+              <select id="sex" name="sex" class="input" required>
+                <option value="">Seleccione...</option>
+                <option value="Macho">Macho</option>
+                <option value="Hembra">Hembra</option>
+              </select>
+              <p class="field__error" id="sex-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="birth_date">Fecha de nacimiento</label>
+              <!-- El atributo max (hoy) se pone con JavaScript en el issue #10 -->
+              <input id="birth_date" name="birth_date" type="date" class="input" />
+              <p class="field__hint">No puede ser una fecha futura.</p>
+              <p class="field__error" id="birth_date-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="weight_kg">Peso (kg)</label>
+              <input
+                id="weight_kg"
+                name="weight_kg"
+                type="number"
+                class="input"
+                min="0.01"
+                max="999.99"
+                step="0.01"
+                placeholder="Ej.: 4.5"
+              />
+              <p class="field__hint">Debe ser mayor que 0.</p>
+              <p class="field__error" id="weight_kg-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="color">Color</label>
+              <input
+                id="color"
+                name="color"
+                type="text"
+                class="input"
+                maxlength="40"
+                placeholder="Ej.: Gris"
+              />
+              <p class="field__error" id="color-error" hidden></p>
+            </div>
+
+            <div class="field field--check">
+              <label class="check">
+                <input id="is_active" name="is_active" type="checkbox" checked />
+                Mascota activa
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="save-btn" type="submit" class="btn">Guardar</button>
+            <a href="../index.html" class="btn btn--secondary">Cancelar</a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
