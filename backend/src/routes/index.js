@@ -1,5 +1,7 @@
 const express = require('express');
 const petsRouter = require('./pets.routes');
+const clientsRouter = require('./clients.routes');
+const breedsRouter = require('./breeds.routes');
 
 const router = express.Router();
 
@@ -8,5 +10,7 @@ router.get('/health', (req, res) => {
 });
 
 router.use('/pets', petsRouter);
+router.use('/clients', clientsRouter);
+router.use('/breeds', breedsRouter);
 
 module.exports = router;
