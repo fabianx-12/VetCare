@@ -340,12 +340,16 @@ El diagrama de flujo de usuario define la interacción desde el listado principa
 - **Tareas:** [issues del repositorio](https://github.com/fabianx-12/VetCare/issues), cada una con responsable, etiqueta y fecha meta.
 - **Reglas para trabajar (y para la IA que use cada uno):** [`AGENTS.md`](./AGENTS.md)
 
-| Integrante | Rol | Issues |
-| :--- | :--- | :--- |
-| Jose Alberto Amaya Lopez | Backend de lectura (`GET /:id`, búsqueda) y reportes 1 y 2 | #1, #6, #11, #13, #14 |
-| Fabian Sneider Caceres Rincon | Backend de escritura (`POST`, `PUT`, `DELETE`), validaciones, `sql/crud.sql` y revisión de PRs | #2, #7, #8, #12, #14 |
-| Luis Santiago García Contreras | Pantalla de listado, página de reportes y reportes 3 y 4 | #4, #6, #9, #11, #13, #14 |
-| Janier Giancarlo Gómez Pabón | Formulario, catálogos de clientes y razas, README y guion de la demo | #3, #5, #10, #12, #15 |
+Los 4 integrantes son **desarrolladores**: cada uno escribe SQL del backend, trabaja en pantallas y sustenta al menos un reporte.
+
+| Integrante | Rol | Enfoque | Issues |
+| :--- | :--- | :--- | :--- |
+| Jose Alberto Amaya Lopez | Desarrollador | Backend de lectura (`GET /:id`, búsqueda) y reportes 1 (JOIN 3+ tablas) y 2 (LEFT JOIN) | #1, #6, #11, #13, #14 |
+| Fabian Sneider Caceres Rincon | Desarrollador | Backend de escritura (`POST`, `PUT`, `DELETE`), validaciones del servidor, `sql/crud.sql`, README y revisión de PRs | #2, #7, #8, #12, #14, #15 |
+| Luis Santiago García Contreras | Desarrollador | Pantalla de listado, reporte 3 (función + GROUP BY) y página de reportes | #4, #6, #9, #11, #13, #14 |
+| Janier Giancarlo Gómez Pabón | Desarrollador | Catálogos de clientes y razas, formulario conectado a la API, validaciones del navegador y reporte 4 (GROUP BY + HAVING) | #3, #5, #6, #10, #12, #13, #14 |
+
+Todos: #16, ensayo de la demo (cada uno explica su SQL).
 
 **Fechas:** 3 dic (GET /:id, POST, maquetas, borrador de reportes) · 6 dic (PUT, DELETE, pantallas conectadas) · **8 dic Avance 2** · 9 dic (búsqueda, validaciones, reportes, `sql/`, README) · **10 dic entrega final** (#16, demo en la que todos explican su SQL).
 
