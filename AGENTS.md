@@ -24,9 +24,26 @@
    // ❌ Mal (inyección SQL)
    await pool.query(`SELECT * FROM vetcare.pets WHERE id = ${id}`);
    ```
-   Para búsquedas: `WHERE p.name ILIKE $1` con el valor `` `%${q}%` `` (el `%` va en el valor, no en el SQL).
+   Para búsquedas: `WHERE T1.name ILIKE $1` con el valor `` `%${q}%` `` (el `%` va en el valor, no en el SQL).
 2. Escribe siempre las tablas con el esquema: `vetcare.pets`, `vetcare.clients`, etc.
-3. SQL escrito a mano, legible, con alias cortos (`p`, `c`, `b`, `s`) como en `backend/src/controllers/pets.controller.js`.
+3. SQL escrito a mano y legible, **con el formato que vimos en clase** (el SQL a mano se califica):
+   - Alias `T1`, `T2`, `T3`... en el orden en que aparecen las tablas (`T1` = la tabla del `FROM`).
+   - `INNER JOIN` escrito completo (o `LEFT JOIN`), con su `ON` en la línea de abajo.
+   - Cada cláusula (`SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`) en su propia línea y su contenido indentado debajo.
+   - En `GROUP BY`, el id de la tabla más las columnas que se muestran.
+   ```sql
+   SELECT
+       T1.id,
+       T1.name AS mascota,
+       T2.first_name || ' ' || T2.last_name AS dueno
+   FROM
+       vetcare.pets T1
+       INNER JOIN vetcare.clients T2
+       ON T1.client_id = T2.id
+   WHERE
+       T1.id = $1;
+   ```
+   Ejemplo completo: el reporte 3 en `sql/reportes.sql`.
 4. **Reportes: sin subconsultas.** Se necesitan 4: (1) JOIN de 3+ tablas, (2) LEFT JOIN, (3) función de agregado + GROUP BY, (4) GROUP BY + HAVING.
 5. Cada consulta nueva se copia también, con un comentario de qué hace, en **`sql/crud.sql`** (CRUD) o **`sql/reportes.sql`** (carpeta `sql/` en la raíz del repo) (reportes, con la pregunta de negocio arriba).
 6. No se modifican los scripts de `database/ddl/` (son del docente). La app se conecta solo con el usuario `vetcare_app` (no puede crear ni alterar tablas).
