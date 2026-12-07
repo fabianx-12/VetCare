@@ -156,6 +156,17 @@ function validatePetPayload(body) {
   };
 }
 
+function handlePetWriteError(error, publicMessage, res, next) {
+  if (error.code === '23503') {
+    return res.status(409).json({
+      error: 'El dueño o la raza seleccionados no existen',
+    });
+  }
+
+  error.publicMessage = publicMessage;
+  return next(error);
+}
+
 // POST /api/pets -> registra una nueva mascota y devuelve la fila creada
 const createPet = async (req, res, next) => {
   const validation = validatePetPayload(req.body);
@@ -191,18 +202,52 @@ const createPet = async (req, res, next) => {
     const result = await pool.query(sql, validation.values);
     return res.status(201).json(result.rows[0]);
   } catch (error) {
-    if (error.code === '23503') {
-      return res.status(409).json({
-        error: 'El dueño o la raza seleccionados no existen',
-      });
-    }
+    return handlePetWriteError(error, 'No se pudo registrar la mascota', res, next);
+  }
+};
 
-    error.publicMessage = 'No se pudo registrar la mascota';
-    return next(error);
+// PUT /api/pets/:id -> actualiza los datos de una mascota y devuelve la fila actualizada
+const updatePet = async (req, res, next) => {
+  const petId = parsePositiveInt(req.params.id);
+  if (!petId) {
+    return res.status(400).json({ error: 'El id de la mascota debe ser un entero positivo' });
+  }
+
+  const validation = validatePetPayload(req.body);
+  if (validation.error) {
+    return res.status(400).json({ error: validation.error });
+  }
+
+  const sql = `
+    UPDATE
+        vetcare.pets
+    SET
+        client_id = $1,
+        breed_id = $2,
+        name = $3,
+        sex = $4,
+        birth_date = $5,
+        weight_kg = $6,
+        color = $7,
+        is_active = $8
+    WHERE
+        id = $9
+    RETURNING *;
+  `;
+
+  try {
+    const result = await pool.query(sql, [...validation.values, petId]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Mascota no encontrada' });
+    }
+    return res.json(result.rows[0]);
+  } catch (error) {
+    return handlePetWriteError(error, 'No se pudo actualizar la mascota', res, next);
   }
 };
 
 module.exports = {
   getAllPets,
   createPet,
+  updatePet,
 };
