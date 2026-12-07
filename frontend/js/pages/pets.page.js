@@ -45,7 +45,7 @@ function createActionsCell(pet) {
 
   // Editar: lleva al formulario con el id en la URL (form.html?id=5)
   const editLink = document.createElement('a');
-  editLink.href = `./form.html?id=${encodeURIComponent(pet.id)}`;
+  editLink.href = `./pages/form.html?id=${encodeURIComponent(pet.id)}`;
   editLink.className = 'btn btn--small';
   editLink.textContent = 'Editar';
 
