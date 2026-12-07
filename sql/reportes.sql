@@ -144,5 +144,51 @@ ORDER BY
 
 
 -- ---------------------------------------------------------------------
---  REPORTE 4 (GROUP BY + HAVING) - pendiente (Gian)
+--  REPORTE 4 (GROUP BY + HAVING) - Gian
+--
+--  Pregunta de negocio:
+--  ¿Qué razas tienen más de 4 mascotas activas y cuál es su peso promedio?
+--  (Sirve para saber cuáles son las razas más frecuentes de la clínica y
+--  preparar alimento, dosis y consultas para ellas.)
+--
+--  Cómo funciona:
+--  * pets no guarda la raza con su nombre ni la especie: se toman de
+--    breeds y species. Alias: T1 = pets, T2 = breeds, T3 = species.
+--  * WHERE deja solo las mascotas activas (se filtra ANTES de agrupar).
+--  * GROUP BY junta las mascotas de cada raza en un grupo. Se agrupa por el
+--    id de la raza y las columnas que se muestran (nombre de la raza y de la
+--    especie). El id es necesario porque hay razas con el mismo nombre en
+--    especies distintas (Criollo es de Perro y de Gato).
+--  * COUNT cuenta las mascotas de cada grupo y AVG calcula su peso promedio.
+--  * HAVING filtra los GRUPOS ya formados: deja solo las razas con más de 4
+--    mascotas. No se puede usar WHERE para esto porque COUNT no existe
+--    todavía cuando WHERE filtra las filas.
+--  * No recibe datos del usuario, así que no necesita parámetros ($1).
 -- ---------------------------------------------------------------------
+SELECT
+    T2.name                     AS raza,
+    T3.name                     AS especie,
+    COUNT(T1.id)                AS total_mascotas,
+    ROUND(AVG(T1.weight_kg), 2) AS peso_promedio_kg
+FROM
+    vetcare.pets T1
+    INNER JOIN vetcare.breeds T2
+    ON T1.breed_id = T2.id
+    INNER JOIN vetcare.species T3
+    ON T2.species_id = T3.id
+WHERE
+    T1.is_active = TRUE
+GROUP BY
+    T2.id, T2.name, T3.name
+HAVING
+    COUNT(T1.id) > 4
+ORDER BY
+    total_mascotas DESC, T2.name;
+
+-- Resultado con los datos del docente (scripts 01 y 02, 80 mascotas activas):
+--  raza               | especie | total_mascotas | peso_promedio_kg
+--  Schnauzer          | Perro   |              7 |            24.43
+--  Shih Tzu           | Perro   |              6 |            12.34
+--  Angora             | Gato    |              5 |             4.77
+--  Labrador Retriever | Perro   |              5 |            24.34
+--  Pastor Alemán      | Perro   |              5 |            13.78
