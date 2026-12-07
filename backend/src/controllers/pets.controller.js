@@ -156,11 +156,15 @@ function validatePetPayload(body) {
   };
 }
 
-function handlePetWriteError(error, publicMessage, res, next) {
+function handlePetWriteError(
+  error,
+  publicMessage,
+  res,
+  next,
+  foreignKeyMessage = 'El dueño o la raza seleccionados no existen'
+) {
   if (error.code === '23503') {
-    return res.status(409).json({
-      error: 'El dueño o la raza seleccionados no existen',
-    });
+    return res.status(409).json({ error: foreignKeyMessage });
   }
 
   error.publicMessage = publicMessage;
@@ -246,8 +250,44 @@ const updatePet = async (req, res, next) => {
   }
 };
 
+// DELETE /api/pets/:id -> elimina una mascota si no tiene citas o vacunas asociadas
+const deletePet = async (req, res, next) => {
+  const petId = parsePositiveInt(req.params.id);
+  if (!petId) {
+    return res.status(400).json({ error: 'El id de la mascota debe ser un entero positivo' });
+  }
+
+  const sql = `
+    DELETE FROM
+        vetcare.pets
+    WHERE
+        id = $1
+    RETURNING *;
+  `;
+
+  try {
+    const result = await pool.query(sql, [petId]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Mascota no encontrada' });
+    }
+    return res.json({
+      message: 'Mascota eliminada correctamente',
+      pet: result.rows[0],
+    });
+  } catch (error) {
+    return handlePetWriteError(
+      error,
+      'No se pudo eliminar la mascota',
+      res,
+      next,
+      'No se puede eliminar: la mascota tiene citas o vacunas registradas'
+    );
+  }
+};
+
 module.exports = {
   getAllPets,
   createPet,
   updatePet,
+  deletePet,
 };
