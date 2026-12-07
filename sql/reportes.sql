@@ -16,13 +16,83 @@
 
 
 -- ---------------------------------------------------------------------
---  REPORTE 1 (JOIN de 3+ tablas) - pendiente (José)
+--  REPORTE 1 (JOIN de 3+ tablas) - José
+--
+--  Pregunta de negocio:
+--  ¿Qué citas están programadas, de qué mascota, con qué veterinario y
+--  a qué teléfono se llama al dueño para confirmarlas?
+--  (Sirve a recepción para organizar la agenda y confirmar asistencia.)
+--
+--  Cómo funciona:
+--  * Une 4 tablas con INNER JOIN. Alias: T1 = pets, T2 = appointments,
+--    T3 = veterinarians, T4 = clients.
+--  * appointments guarda pet_id y veterinarian_id (T2.pet_id = T1.id,
+--    T2.veterinarian_id = T3.id); el dueño sale de pets (T1.client_id = T4.id).
+--  * WHERE deja solo las citas con estado 'Programada'.
+--  * ORDER BY muestra primero las citas más próximas.
+--  * No recibe datos del usuario, así que no necesita parámetros ($1).
 -- ---------------------------------------------------------------------
+SELECT
+    T2.id                                AS cita,
+    T2.scheduled_at                      AS fecha_hora,
+    T1.name                              AS mascota,
+    T4.first_name || ' ' || T4.last_name AS dueno,
+    T4.phone                             AS telefono_dueno,
+    T3.first_name || ' ' || T3.last_name AS veterinario,
+    T2.reason                            AS motivo
+FROM
+    vetcare.pets T1
+    INNER JOIN vetcare.appointments T2
+    ON T2.pet_id = T1.id
+    INNER JOIN vetcare.veterinarians T3
+    ON T2.veterinarian_id = T3.id
+    INNER JOIN vetcare.clients T4
+    ON T1.client_id = T4.id
+WHERE
+    T2.status = 'Programada'
+ORDER BY
+    T2.scheduled_at, T2.id;
+
+-- Resultado: pendiente de probar contra la base (ver nota al final del PR).
 
 
+
 -- ---------------------------------------------------------------------
---  REPORTE 2 (LEFT JOIN) - pendiente (José)
+--  REPORTE 2 (LEFT JOIN) - José
+--
+--  Pregunta de negocio:
+--  ¿Qué mascotas activas no tienen ninguna vacuna registrada y quién es
+--  su dueño para contactarlo?
+--  (Sirve para campañas de vacunación: son las mascotas sin protección.)
+--
+--  Cómo funciona:
+--  * Alias: T1 = pets, T2 = clients, T3 = vaccinations.
+--  * INNER JOIN con clients trae al dueño (toda mascota tiene uno).
+--  * LEFT JOIN con vaccinations conserva TODAS las mascotas, tengan o no
+--    vacunas. Si una mascota no tiene vacunas, las columnas de T3 salen
+--    NULL (con un INNER JOIN esas mascotas desaparecerían).
+--  * WHERE T3.id IS NULL deja justo las mascotas sin vacunas; además
+--    T1.is_active = TRUE descarta las inactivas.
+--  * No recibe datos del usuario, así que no necesita parámetros ($1).
 -- ---------------------------------------------------------------------
+SELECT
+    T1.id                                AS id_mascota,
+    T1.name                              AS mascota,
+    T2.first_name || ' ' || T2.last_name AS dueno,
+    T2.phone                             AS telefono_dueno
+FROM
+    vetcare.pets T1
+    INNER JOIN vetcare.clients T2
+    ON T1.client_id = T2.id
+    LEFT JOIN vetcare.vaccinations T3
+    ON T3.pet_id = T1.id
+WHERE
+    T1.is_active = TRUE
+    AND T3.id IS NULL
+ORDER BY
+    T1.name, T1.id;
+
+-- Resultado: pendiente de probar contra la base (ver nota al final del PR).
 
 
 -- ---------------------------------------------------------------------
