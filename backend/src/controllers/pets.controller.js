@@ -1,7 +1,10 @@
 const pool = require('../config/pool');
 
 // GET /api/pets -> listado de mascotas con dueño, raza y especie
+// GET /api/pets?q=texto -> mismo listado filtrado por mascota, dueño, raza o especie
 const getAllPets = async (req, res, next) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
   const sql = `
     SELECT
         T1.id,
@@ -17,12 +20,18 @@ const getAllPets = async (req, res, next) => {
         ON T1.breed_id = T3.id
         INNER JOIN vetcare.species T4
         ON T3.species_id = T4.id
+    WHERE
+        T1.name ILIKE $1
+        OR (T2.first_name || ' ' || T2.last_name) ILIKE $1
+        OR T3.name ILIKE $1
+        OR T4.name ILIKE $1
     ORDER BY
         T1.id
   `;
 
   try {
-    const result = await pool.query(sql);
+    // El % va en el valor, no en el SQL. Sin texto queda '%%' y devuelve todo
+    const result = await pool.query(sql, [`%${q}%`]);
     res.json(result.rows);
   } catch (error) {
     error.publicMessage = 'No se pudo consultar las mascotas';
