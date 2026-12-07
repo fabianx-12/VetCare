@@ -1,10 +1,6 @@
 /* Estilos del formulario de mascotas (se usa junto con styles.css) */
 
-:root {
-  --success-bg: #f0fdf4;
-  --success-text: #166534;
-  --success-border: #bbf7d0;
-}
+/* Los colores de éxito (--success-*) se definen en styles.css */
 
 .form-card {
   max-width: 760px;
@@ -24,8 +20,9 @@
 }
 
 .field label {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--navy);
 }
 
 .field .input {
@@ -36,8 +33,9 @@
 }
 
 .field .input:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus);
 }
 
 .field__hint {
@@ -53,13 +51,20 @@
 }
 
 /* Se agrega con JavaScript cuando un campo no es válido */
-.input--invalid {
-  border-color: var(--error-text);
+.input--invalid,
+.field .input.input--invalid {
+  border-color: var(--danger);
   background: var(--error-bg);
 }
 
 .field--check {
   justify-content: center;
+}
+
+.check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--primary);
 }
 
 .check {
@@ -73,32 +78,36 @@
 .form-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
 }
 
 .form-actions .btn {
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.5;
+  padding: 0.6rem 1.4rem;
 }
 
 .btn--secondary {
   background: #ffffff;
-  color: var(--text);
+  color: var(--navy);
   border: 1px solid var(--border);
   text-decoration: none;
   display: inline-block;
 }
 
 .btn--secondary:hover {
-  background: #f9fafb;
+  background: var(--primary-soft);
+  border-color: var(--primary);
 }
 
-.status--success {
-  background: var(--success-bg);
-  color: var(--success-text);
-  border: 1px solid var(--success-border);
+/* El botón Cancelar va a la izquierda de Guardar */
+.form-actions .btn--secondary {
+  order: -1;
 }
 
 @media (max-width: 600px) {

@@ -1,14 +1,42 @@
+/* =========================================================
+   VetCare: estilos compartidos
+   Dirección visual: clínica veterinaria formal.
+   - Azul marino (confianza, seriedad) para la barra superior.
+   - Verde azulado "clínico" como color principal de acción.
+   - Fondo gris muy claro y tarjetas blancas con sombra suave.
+   Solo CSS: no cambia ningún id ni clase que use el JavaScript.
+   ========================================================= */
+
 :root {
-  --bg: #f5f7fb;
+  /* Colores base */
+  --bg: #f1f5f8;
   --surface: #ffffff;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --error-bg: #fef2f2;
-  --error-text: #991b1b;
-  --error-border: #fecaca;
+  --text: #16253a;
+  --muted: #5f6f82;
+  --border: #dde4ec;
+
+  /* Marca */
+  --navy: #0f2a44;
+  --navy-2: #143a5c;
+  --primary: #0e8a7e;
+  --primary-hover: #0a6f65;
+  --primary-soft: #e3f4f1;
+
+  /* Estados */
+  --danger: #c0392b;
+  --danger-hover: #a12f23;
+  --error-bg: #fdf1f0;
+  --error-text: #9b2c22;
+  --error-border: #f3c4bf;
+  --success-bg: #eaf7f1;
+  --success-text: #13603f;
+  --success-border: #b6e3cc;
+
+  /* Forma */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(15, 42, 68, 0.06), 0 8px 24px rgba(15, 42, 68, 0.06);
+  --focus: 0 0 0 3px rgba(14, 138, 126, 0.25);
 }
 
 * {
@@ -17,65 +45,115 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 .container {
-  width: min(1100px, 92%);
+  width: min(1140px, 92%);
   margin: 0 auto;
 }
 
+/* ---------- Barra superior ---------- */
+
 .topbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: linear-gradient(120deg, var(--navy) 0%, var(--navy-2) 100%);
+  border-bottom: 4px solid var(--primary);
+  color: #ffffff;
 }
 
 .topbar__content {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 0;
+  padding: 1.1rem 0;
   gap: 1rem;
 }
 
+/* Logo: una cruz médica dibujada solo con CSS antes del nombre */
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   margin: 0;
-  font-size: 1.4rem;
-  color: var(--primary);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.brand::before {
+  content: '';
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 10px;
+  background:
+    linear-gradient(#ffffff, #ffffff) center / 0.45rem 1.25rem no-repeat,
+    linear-gradient(#ffffff, #ffffff) center / 1.25rem 0.45rem no-repeat,
+    var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
 }
 
 .subtitle {
-  margin: 0.15rem 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
+  margin: 0.2rem 0 0;
+  padding-left: 2.75rem; /* alinea con el texto del logo */
+  font-size: 0.85rem;
+  color: #b9cbdc;
+  letter-spacing: 0.02em;
+}
+
+.nav {
+  display: flex;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.3rem;
+  border-radius: 999px;
 }
 
 .nav__link {
   text-decoration: none;
-  color: var(--muted);
-  font-weight: 500;
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
+  color: #d5e2ee;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  transition: background-color 0.15s, color 0.15s;
 }
 
-.nav__link--active {
-  color: var(--primary);
-  background: #eff6ff;
+.nav__link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
 }
+
+.nav__link--active,
+.nav__link--active:hover {
+  color: var(--navy);
+  background: #ffffff;
+}
+
+/* ---------- Contenido ---------- */
 
 .main-content {
-  padding: 2rem 0;
+  padding: 2.25rem 0 3rem;
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-top: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  box-shadow: var(--shadow);
+}
+
+/* Varias tarjetas seguidas (página de reportes) */
+.card + .card {
+  margin-top: 1.75rem;
 }
 
 .card__header {
@@ -84,16 +162,20 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .card__header h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--navy);
 }
 
 .muted {
-  margin: 0.25rem 0 0;
+  margin: 0.3rem 0 0;
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -101,36 +183,67 @@ body {
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.6rem;
 }
+
+/* ---------- Campos ---------- */
 
 .input {
-  padding: 0.5rem 0.75rem;
+  padding: 0.6rem 0.85rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  min-width: 260px;
+  border-radius: var(--radius-sm);
+  min-width: 280px;
+  font-family: inherit;
   font-size: 0.9rem;
+  color: var(--text);
+  background: #f8fafc;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #ffffff;
+  box-shadow: var(--focus);
+}
+
+/* Lupa dentro del buscador (SVG en línea, sin archivos extra) */
+.input[type='search'] {
+  padding-left: 2.3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235f6f82' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.8rem center;
+}
+
+/* ---------- Botones ---------- */
+
 .btn {
-  padding: 0.5rem 0.9rem;
-  border: none;
-  border-radius: 6px;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background: var(--primary);
   color: #ffffff;
-  font-weight: 500;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 42, 68, 0.15);
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.05s;
 }
 
 .btn:hover {
   background: var(--primary-hover);
 }
 
-/* Mismo tamaño de letra para <button> y <a> con clase .btn */
-.btn {
-  font-family: inherit;
-  font-size: 0.875rem;
-  line-height: 1.25;
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
 }
 
 /* Los enlaces con clase .btn se ven como botones */
@@ -139,17 +252,41 @@ a.btn {
   text-decoration: none;
 }
 
+/* "Actualizar" en el listado: botón secundario con borde */
+#reload-btn {
+  background: #ffffff;
+  color: var(--navy);
+  border-color: var(--border);
+}
+
+#reload-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
 .btn--small {
-  padding: 0.3rem 0.6rem;
+  padding: 0.35rem 0.75rem;
   font-size: 0.8rem;
+  box-shadow: none;
+}
+
+/* En la tabla, "Editar" es discreto y "Eliminar" rojo */
+.actions .btn--small:not(.btn--danger) {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+.actions .btn--small:not(.btn--danger):hover {
+  background: var(--primary);
+  color: #ffffff;
 }
 
 .btn--danger {
-  background: #dc2626;
+  background: var(--danger);
 }
 
 .btn--danger:hover {
-  background: #b91c1c;
+  background: var(--danger-hover);
 }
 
 .btn:disabled {
@@ -162,54 +299,110 @@ a.btn {
   gap: 0.4rem;
 }
 
+/* ---------- Mensajes ---------- */
+
 .status {
-  padding: 0.75rem 1rem;
-  border-radius: 6px;
-  margin-bottom: 1rem;
+  padding: 0.8rem 1rem 0.8rem 1.1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
   font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .status--error {
   background: var(--error-bg);
   color: var(--error-text);
   border: 1px solid var(--error-border);
+  border-left: 4px solid var(--danger);
 }
 
 .status--success {
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+  border-left: 4px solid #1f9d63;
 }
+
+/* ---------- Tablas ---------- */
 
 .table-wrapper {
   overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.925rem;
+  font-size: 0.92rem;
 }
 
 .table th,
 .table td {
-  padding: 0.75rem 0.85rem;
+  padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--border);
+  vertical-align: middle;
 }
 
 .table th {
-  font-weight: 600;
-  color: var(--muted);
-  background: #f9fafb;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background: var(--navy);
+  white-space: nowrap;
+}
+
+.table tbody tr:nth-child(even) {
+  background: #f7fafc;
 }
 
 .table tbody tr:hover {
-  background: #f9fafb;
+  background: var(--primary-soft);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Primera columna (ID en el listado) más tenue */
+#pets-tbody td:first-child {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Segunda columna (nombre de la mascota) resaltada */
+#pets-tbody td:nth-child(2) {
+  font-weight: 600;
+  color: var(--navy);
 }
 
 .table__empty {
   text-align: center;
   color: var(--muted);
-  padding: 1.5rem;
+  padding: 2rem;
+}
+
+/* ---------- Pantallas pequeñas ---------- */
+
+@media (max-width: 700px) {
+  .topbar__content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .toolbar {
+    width: 100%;
+  }
+
+  .card {
+    padding: 1.25rem;
+  }
 }
