@@ -30,7 +30,53 @@ const getAllPets = async (req, res, next) => {
   }
 };
 
-const VALID_SEX_VALUES = new Set(['Macho', 'Hembra']);
+// GET /api/pets/:id -> una mascota con dueño, raza y especie (datos para editar)
+const getPetById = async (req, res, next) => {
+  const petId = parsePositiveInt(req.params.id);
+  if (!petId) {
+    return res.status(400).json({ error: 'El id de la mascota debe ser un entero positivo' });
+  }
+
+  const sql = `
+    SELECT
+        T1.id,
+        T1.client_id,
+        T1.breed_id,
+        T1.name,
+        T1.sex,
+        TO_CHAR(T1.birth_date, 'YYYY-MM-DD') AS birth_date,
+        T1.weight_kg,
+        T1.color,
+        T1.is_active,
+        T1.created_at,
+        T2.first_name || ' ' || T2.last_name AS dueno,
+        T3.name AS raza,
+        T4.name AS especie
+    FROM
+        vetcare.pets T1
+        INNER JOIN vetcare.clients T2
+        ON T1.client_id = T2.id
+        INNER JOIN vetcare.breeds T3
+        ON T1.breed_id = T3.id
+        INNER JOIN vetcare.species T4
+        ON T3.species_id = T4.id
+    WHERE
+        T1.id = $1
+  `;
+
+  try {
+    const result = await pool.query(sql, [petId]);
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: 'Mascota no encontrada' });
+    }
+    return res.json(result.rows[0]);
+  } catch (error) {
+    error.publicMessage = 'No se pudo consultar la mascota';
+    return next(error);
+  }
+};
+
+const VALID_SEX_VALUES =new Set(['Macho', 'Hembra']);
 
 function parsePositiveInt(value) {
   if (typeof value !== 'number' && typeof value !== 'string') return null;
@@ -287,6 +333,7 @@ const deletePet = async (req, res, next) => {
 
 module.exports = {
   getAllPets,
+  getPetById,
   createPet,
   updatePet,
   deletePet,
