@@ -14,11 +14,15 @@ export async function apiRequest(endpoint, options = {}) {
     ...options,
   });
 
+  // Un DELETE puede responder 204 (sin cuerpo): en ese caso payload queda en null
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
     const message = payload?.error || `Error HTTP ${response.status}`;
-    throw new Error(message);
+    const error = new Error(message);
+    // Guardamos el código HTTP (400, 404, 409, 500...) por si la página lo necesita
+    error.status = response.status;
+    throw error;
   }
 
   return payload;
