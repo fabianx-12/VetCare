@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VetCare — Reportes</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__content">
+        <div>
+          <h1 class="brand">VetCare</h1>
+          <p class="subtitle">Sistema de gestión clínica veterinaria</p>
+        </div>
+        <nav class="nav" aria-label="Navegación principal">
+          <a href="./index.html" class="nav__link">Mascotas</a>
+          <a href="./reportes.html" class="nav__link nav__link--active">Reportes</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Reporte 3: una tarjeta por reporte. José y Gian copian esta <section> para los suyos -->
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Reporte 3: Mascotas activas por especie</h2>
+            <p class="muted">
+              ¿Cuántas mascotas activas hay de cada especie y cuál es su peso promedio, mínimo y máximo?
+            </p>
+          </div>
+        </div>
+
+        <div id="reporte3-status" class="status" hidden></div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Especie</th>
+                <th>Total mascotas</th>
+                <th>Peso promedio (kg)</th>
+                <th>Peso mínimo (kg)</th>
+                <th>Peso máximo (kg)</th>
+              </tr>
+            </thead>
+            <tbody id="reporte3-tbody">
+              <tr>
+                <td colspan="5" class="table__empty">Cargando reporte...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/pages/reports.page.js"></script>
+  </body>
+</html>
