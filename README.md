@@ -21,6 +21,7 @@
 - [Instalación y puesta en marcha](#instalación-y-puesta-en-marcha)
 - [Documentación de la API](#documentación-de-la-api)
 - [Flujo funcional y manejo de errores](#flujo-funcional-y-manejo-de-errores)
+- [Capturas](#capturas)
 - [Organización del equipo](#organización-del-equipo)
 - [Integrantes](#integrantes)
 
@@ -166,13 +167,14 @@ VetCare/
 │       ├── 02_seed.sql              # Inserción de datos iniciales de prueba
 │       └── 03_permissions.sql       # Asignación de permisos mínimos a vetcare_app y verificación
 ├── docs/
-│   └── diagrams/
-│       ├── arquitectura.png         # Diagrama de arquitectura (también en .svg)
-│       ├── arquitectura.svg
-│       ├── flujo_usuario.png        # Flujo de navegación y manejo de errores (también en .svg)
-│       ├── flujo_usuario.svg
-│       ├── modelo_er.png            # Diagrama Entidad-Relación (también en .svg)
-│       └── modelo_er.svg
+│   ├── diagrams/
+│   │   ├── arquitectura.png         # Diagrama de arquitectura (también en .svg)
+│   │   ├── arquitectura.svg
+│   │   ├── flujo_usuario.png        # Flujo de navegación y manejo de errores (también en .svg)
+│   │   ├── flujo_usuario.svg
+│   │   ├── modelo_er.png            # Diagrama Entidad-Relación (también en .svg)
+│   │   └── modelo_er.svg
+│   └── screenshots/                 # Capturas de las pantallas (listado, formulario, error 409)
 ├── .gitignore
 └── README.md
 ```
@@ -336,6 +338,24 @@ El diagrama de flujo de usuario define la interacción desde el listado principa
 
 - **Restricciones `UNIQUE` (`23505`) y `CHECK` (`23514`):** validan unicidad de documentos/correos/SKU y reglas de dominio (sexo, estados de cita, peso mayor a cero, stock no negativo).
 - **Integridad referencial (`23503`):** al intentar eliminar una mascota con citas o vacunas asociadas, PostgreSQL bloquea la operación mediante llave foránea para proteger el historial clínico.
+
+---
+
+## Capturas
+
+Pantallas funcionando con el backend conectado a la base `vetcare` en Neon (Avance 2).
+
+**Listado de mascotas** (`frontend/index.html`): nombres legibles de dueño, raza y especie, buscador y acciones Editar / Eliminar.
+
+![Listado de mascotas](./docs/screenshots/1-listado.png)
+
+**Formulario crear / editar** (`frontend/pages/form.html`): listas de dueños y razas cargadas desde la base y validaciones en el navegador.
+
+![Formulario de mascota](./docs/screenshots/2-formulario.png)
+
+**Error claro al eliminar** una mascota con citas o vacunas (la API responde `409` y la pantalla muestra el mensaje).
+
+![Mensaje de error al eliminar](./docs/screenshots/3-error-eliminar.png)
 
 ---
 
