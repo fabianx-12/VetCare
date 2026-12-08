@@ -21,6 +21,7 @@
 - [Instalación y puesta en marcha](#instalación-y-puesta-en-marcha)
 - [Documentación de la API](#documentación-de-la-api)
 - [Flujo funcional y manejo de errores](#flujo-funcional-y-manejo-de-errores)
+- [Entrega Avance 2](#entrega-avance-2-8-dic)
 - [Capturas](#capturas)
 - [Organización del equipo](#organización-del-equipo)
 - [Integrantes](#integrantes)
@@ -338,6 +339,28 @@ El diagrama de flujo de usuario define la interacción desde el listado principa
 
 - **Restricciones `UNIQUE` (`23505`) y `CHECK` (`23514`):** validan unicidad de documentos/correos/SKU y reglas de dominio (sexo, estados de cita, peso mayor a cero, stock no negativo).
 - **Integridad referencial (`23503`):** al intentar eliminar una mascota con citas o vacunas asociadas, PostgreSQL bloquea la operación mediante llave foránea para proteger el historial clínico.
+
+---
+
+## Entrega Avance 2 (8 dic)
+
+| Requisito | Dónde está |
+| :--- | :--- |
+| CRUD de `vetcare.pets` con SQL a mano y parametrizado (`$1..$n`), sin ORM | [`pets.controller.js`](./backend/src/controllers/pets.controller.js) · rutas en [`api/pets.routes.js`](./backend/src/api/pets.routes.js): `GET /api/pets` (JOIN con dueño, raza y especie; `?q=` con `ILIKE $1`), `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id` |
+| Errores de la BD con mensajes claros | Validación antes de consultar (400), 404 si no existe, 409 al eliminar mascota con citas o vacunas; códigos de PostgreSQL en [`errorHandler.js`](./backend/src/middlewares/errorHandler.js) |
+| Pantallas de listado y formulario | [`index.html`](./frontend/index.html) y [`pages/form.html`](./frontend/pages/form.html) (listas de dueños y razas desde la base). Ver [Capturas](#capturas) |
+| 4 preguntas de negocio | En [`sql/reportes.sql`](./sql/reportes.sql), cada una con su consulta |
+
+**Preguntas de los reportes**
+
+1. *(JOIN de 4 tablas)* ¿Qué citas están programadas, de qué mascota, con qué veterinario y a qué teléfono se llama al dueño?
+2. *(LEFT JOIN)* ¿Qué mascotas activas no tienen ninguna vacuna y quién es su dueño?
+3. *(agregado + GROUP BY)* ¿Cuántas mascotas activas hay por especie y cuál es su peso promedio, mínimo y máximo?
+4. *(GROUP BY + HAVING)* ¿Qué razas tienen más de 4 mascotas activas y cuál es su peso promedio?
+
+**Retroalimentación del Avance 1:** repo reorganizado en `backend/`, `frontend/`, `database/ddl/`, `docs/` y `sql/`; carpeta `routes` renombrada a `api`; tareas en issues y tablero Kanban, con revisión de un compañero en cada PR.
+
+**Para la entrega final (10 dic):** página con los 4 reportes, `sql/crud.sql`, README completo y demo.
 
 ---
 
