@@ -44,10 +44,12 @@ El repositorio separa de forma independiente el **backend**, el **frontend**, lo
 | :--- | :--- | :--- |
 | Scripts DDL, roles, permisos y seed | Implementado | 4 scripts SQL en [`database/ddl/`](./database/ddl/) para PostgreSQL 16+ (Neon) |
 | Modelos y diagramas de diseño | Implementado | Arquitectura, modelo ER y flujo de usuario en [`docs/diagrams/`](./docs/diagrams/) |
-| Backend (Express + `pg.Pool`) | Implementado | Arquitectura por capas en [`backend/`](./backend/) (`config/pool.js`, `controllers/`, `routes/`, `middlewares/`, `app.js`, `server.js`) |
-| Endpoints activos | Implementado | `GET /api/health` y `GET /api/pets` |
-| Frontend desacoplado | Implementado (base) | Vista de listado de mascotas con filtro local en [`frontend/`](./frontend/) consumiendo la API vía `fetch()` |
-| CRUD completo y reportes | Proyectado | Documentado en [`docs/diagrams/`](./docs/diagrams/) para las siguientes iteraciones |
+| Backend (Express + `pg.Pool`) | Implementado | Arquitectura por capas en [`backend/`](./backend/) (`config/pool.js`, `controllers/`, `api/`, `middlewares/`, `app.js`, `server.js`) |
+| CRUD de `vetcare.pets` | Implementado (Avance 2) | `GET`, `GET /:id`, `POST`, `PUT`, `DELETE` en [`pets.controller.js`](./backend/src/controllers/pets.controller.js), SQL a mano y parametrizado (`$1, $2...`) |
+| Manejo de errores | Implementado (Avance 2) | Validación previa (400), 404, 409 al borrar mascota con citas o vacunas, códigos de PostgreSQL en [`errorHandler.js`](./backend/src/middlewares/errorHandler.js) |
+| Pantallas | Implementado (Avance 2) | Listado [`index.html`](./frontend/index.html) y formulario crear/editar [`pages/form.html`](./frontend/pages/form.html) con listas de dueños y razas desde la base |
+| Preguntas de los 4 reportes | Implementado (Avance 2) | Pregunta de negocio y consulta de cada reporte en [`sql/reportes.sql`](./sql/reportes.sql) |
+| Página de reportes, `sql/crud.sql` | En progreso | Para la entrega final (10 dic) |
 
 ---
 
@@ -73,7 +75,7 @@ La aplicación sigue una arquitectura cliente-servidor desacoplada en tres capas
 
 1. **Separación backend / frontend:** el backend expone únicamente la API REST bajo `/api`, mientras que el frontend reside en [`frontend/`](./frontend/) como aplicación cliente independiente.
 2. **Sin ORM ni concatenación de strings:** las consultas SQL se escriben manualmente y se parametrizan (`$1`, `$2`, ...) usando el pool de [`backend/src/config/pool.js`](./backend/src/config/pool.js).
-3. **Separación de responsabilidades en backend:** [`routes/`](./backend/src/routes/) define los endpoints, [`controllers/`](./backend/src/controllers/) ejecuta las consultas y responde, [`middlewares/`](./backend/src/middlewares/) centraliza errores y `404`, y [`config/`](./backend/src/config/) gestiona la conexión a PostgreSQL.
+3. **Separación de responsabilidades en backend:** [`api/`](./backend/src/api/) define los endpoints, [`controllers/`](./backend/src/controllers/) ejecuta las consultas y responde, [`middlewares/`](./backend/src/middlewares/) centraliza errores y `404`, y [`config/`](./backend/src/config/) gestiona la conexión a PostgreSQL.
 4. **Separación de credenciales:** la cadena de conexión vive únicamente en `backend/.env` (ignorado por Git), usando [`backend/.env.example`](./backend/.env.example) como plantilla.
 
 ---
@@ -134,9 +136,12 @@ VetCare/
 │   │   │   └── pets.controller.js   # Controladores del módulo de mascotas
 │   │   ├── middlewares/
 │   │   │   └── errorHandler.js      # Manejo centralizado de 404 y errores de PostgreSQL
-│   │   ├── routes/
+│   │   ├── api/
 │   │   │   ├── index.js             # Enrutador principal /api (/health y módulos)
-│   │   │   └── pets.routes.js       # Rutas del recurso /api/pets
+│   │   │   ├── pets.routes.js       # Rutas del recurso /api/pets
+│   │   │   ├── clients.routes.js    # GET /api/clients (lista de dueños)
+│   │   │   ├── breeds.routes.js     # GET /api/breeds (lista de razas)
+│   │   │   └── reports.routes.js    # GET /api/reports/...
 │   │   ├── app.js                   # Configuración de Express (CORS, JSON y rutas)
 │   │   └── server.js                # Punto de entrada y cierre controlado del servidor
 │   ├── .env.example                 # Plantilla de variables de entorno
@@ -309,17 +314,17 @@ curl http://localhost:3000/api/pets
 }
 ```
 
-### Endpoints proyectados en el diseño
+### Resto de endpoints implementados
 
-De acuerdo con el flujo de usuario en [`docs/diagrams/flujo_usuario.png`](./docs/diagrams/flujo_usuario.png), las siguientes rutas forman parte de la especificación para completar el módulo y sus reportes:
-
-- `GET /api/pets?q=...` — búsqueda/filtrado por nombre (`WHERE p.name ILIKE $1`)
-- `GET /api/pets/:id` — detalle de una mascota para edición
-- `POST /api/pets` — registro de nueva mascota (`INSERT ... VALUES ($1, $2, ...)`)
-- `PUT /api/pets/:id` — actualización de mascota (`UPDATE ... SET ... WHERE id = $n`)
-- `DELETE /api/pets/:id` — eliminación con control de integridad referencial
-- `GET /api/clients`, `GET /api/breeds` — catálogos para listas desplegables en formularios
-- `GET /api/reports/...` — reportes agregados (`JOIN + GROUP BY`)
+| Método y ruta | Qué hace | Respuestas |
+| :--- | :--- | :--- |
+| `GET /api/pets?q=texto` | Búsqueda en SQL por mascota, dueño, raza o especie (`ILIKE $1`) | 200 |
+| `GET /api/pets/:id` | Una mascota con sus datos para editar | 200, 400, 404 |
+| `POST /api/pets` | Registra una mascota (`INSERT ... VALUES ($1 ... $8) RETURNING *`) | 201, 400, 409 |
+| `PUT /api/pets/:id` | Actualiza una mascota (`UPDATE ... WHERE id = $9`) | 200, 400, 404, 409 |
+| `DELETE /api/pets/:id` | Elimina una mascota; si tiene citas o vacunas responde 409 con mensaje claro | 200, 400, 404, 409 |
+| `GET /api/clients`, `GET /api/breeds` | Listas desplegables del formulario | 200 |
+| `GET /api/reports/citas-programadas`, `/sin-vacunas`, `/especies` | Reportes 1, 2 y 3 | 200 |
 
 ---
 
