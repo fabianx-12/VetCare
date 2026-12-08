@@ -1,5 +1,5 @@
 const express = require('express');
-const apiRouter = require('./routes');
+const apiRouter = require('./api');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();

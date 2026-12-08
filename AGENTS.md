@@ -73,8 +73,8 @@ backend/                 API (se ejecuta con: cd backend && npm install && npm s
   src/app.js             Express: CORS, JSON, monta /api y el manejo de errores
   src/server.js          arranca el servidor (puerto 3000)
   src/config/pool.js     pool de pg
-  src/routes/index.js    enrutador /api: aquí se registra cada recurso nuevo
-  src/routes/*.routes.js solo define rutas y llama al controlador
+  src/api/index.js       enrutador /api: aquí se registra cada recurso nuevo
+  src/api/*.routes.js    solo define rutas y llama al controlador
   src/controllers/*.controller.js  aquí van las consultas SQL y la respuesta
   src/middlewares/errorHandler.js  traduce errores (404 y códigos de PostgreSQL)
 frontend/                HTML/CSS/JS puro (se sirve aparte, ej. Live Server o python3 -m http.server 5500)
@@ -89,7 +89,7 @@ sql/                     crud.sql y reportes.sql (entregables)
 docs/diagrams/           diagramas
 ```
 
-Recursos nuevos: crear `controllers/<recurso>.controller.js` + `routes/<recurso>.routes.js` y registrarlo en `routes/index.js` (ej. `router.use('/clients', clientsRouter)`). Reportes: `reports.controller.js` + `reports.routes.js` en `/api/reports/...`.
+Recursos nuevos: crear `controllers/<recurso>.controller.js` + `api/<recurso>.routes.js` y registrarlo en `api/index.js` (ej. `router.use('/clients', clientsRouter)`). Reportes: `reports.controller.js` + `reports.routes.js` en `/api/reports/...`.
 
 ## API: convenciones
 
