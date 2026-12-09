@@ -1,0 +1,228 @@
+/* Pantalla de ingreso (se usa junto con styles.css) */
+
+.login {
+  display: grid;
+  min-height: 100vh;
+}
+
+@media (min-width: 900px) {
+  .login {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+/* Panel de marca con degradado y huellas flotando */
+.login__brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(45, 212, 191, 0.35), transparent 45%),
+    radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.12), transparent 40%),
+    linear-gradient(150deg, #0f766e 0%, #115e59 50%, #0f2e2b 100%);
+}
+
+.login__brand-top {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.login__brand-copy h2 {
+  font-size: clamp(1.4rem, 1rem + 2.5vw, 2.8rem);
+  font-weight: 800;
+  max-width: 14ch;
+}
+
+.login__brand-copy p {
+  max-width: 40ch;
+  margin: 0.6rem 0 0;
+  color: #d5efeb;
+}
+
+.login__paw {
+  position: absolute;
+  fill: rgba(255, 255, 255, 0.08);
+  animation: float 7s ease-in-out infinite;
+}
+
+.login__paw--1 {
+  width: 220px;
+  height: 220px;
+  right: -40px;
+  top: 18%;
+}
+
+.login__paw--2 {
+  width: 120px;
+  height: 120px;
+  right: 30%;
+  bottom: -20px;
+  animation-delay: -2s;
+}
+
+.login__paw--3 {
+  width: 70px;
+  height: 70px;
+  left: 55%;
+  top: 8%;
+  animation-delay: -4s;
+}
+
+@media (max-width: 899px) {
+  .login__brand-copy p,
+  .login__paw--2,
+  .login__paw--3 {
+    display: none;
+  }
+
+  .login__paw--1 {
+    width: 140px;
+    height: 140px;
+    top: -10px;
+  }
+}
+
+@media (min-width: 900px) {
+  .login__brand {
+    padding: 2.5rem 3rem;
+  }
+}
+
+/* Panel del formulario */
+.login__panel {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.login__card {
+  width: min(400px, 100%);
+  animation: rise 0.5s ease both;
+}
+
+.login__form {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.5rem;
+}
+
+.login__form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.login__form label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.field__error {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.field__error[hidden] {
+  display: none;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* Campo con ícono a la izquierda (y botón de ojo a la derecha) */
+.input-icon {
+  position: relative;
+}
+
+.input-icon > .icon {
+  position: absolute;
+  left: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.input-icon .input {
+  min-height: 48px;
+  padding-left: 2.6rem;
+  padding-right: 2.8rem;
+}
+
+.input-icon__btn {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.input-icon__btn:hover {
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.login__submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.3rem;
+  font-size: 1rem;
+}
+
+.login__submit.is-loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.login__note {
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.login__note code {
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
+.login__card .status {
+  margin: 1.25rem 0 0;
+}

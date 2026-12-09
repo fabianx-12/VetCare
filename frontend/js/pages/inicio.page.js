@@ -5,7 +5,7 @@ import {
   getReporteSinVacunas,
   getReporteEspecies,
 } from '../api/reports.api.js';
-import { initTheme, renderBarChart, speciesEmoji } from '../ui/ui.js';
+import { initShell, renderBarChart, speciesEmoji } from '../ui/ui.js';
 
 // Pantalla de inicio: no tiene SQL propio. Reutiliza endpoints que ya existen
 // y muestra un resumen (indicadores) y el reporte 3 como gráfico.
@@ -56,7 +56,7 @@ async function loadSpeciesChart() {
   }
 }
 
-initTheme();
+initShell();
 
 // limit=1: solo interesa el total que devuelve la paginación
 loadKpi('kpi-mascotas', async () => (await getPetsPage({ page: 1, limit: 1 })).total);

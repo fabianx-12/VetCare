@@ -10,8 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="../css/styles.css" />
     <link rel="stylesheet" href="../css/form.css" />
-    <!-- Aplica el tema guardado (claro u oscuro) antes de pintar la página -->
+    <!-- Antes de pintar: si no hay sesión, ir a la pantalla de ingreso; y aplicar el tema guardado -->
     <script>
+      if (!sessionStorage.getItem('vetcare-user')) location.replace('../ingreso.html');
       document.documentElement.dataset.theme = localStorage.getItem('vetcare-theme') || 'light';
     </script>
   </head>

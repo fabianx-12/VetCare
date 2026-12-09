@@ -1622,3 +1622,90 @@ a.kpi:hover {
     white-space: normal;
   }
 }
+
+/* =========================================================
+   Usuario conectado (barra lateral)
+   ========================================================= */
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.user-chip__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f26b5b, #f59e0b);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.user-chip__text {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.user-chip__text strong,
+.user-chip__text span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-chip__text strong {
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+.user-chip__text span {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.user-chip__logout {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+}
+
+.user-chip__logout:hover {
+  background: rgba(242, 107, 91, 0.3);
+}
+
+.user-chip__logout svg.icon {
+  width: 17px;
+  height: 17px;
+}
+
+@media (min-width: 1100px) {
+  .sidebar__footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .user-chip {
+    padding: 0.6rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .user-chip__text {
+    display: block;
+  }
+}

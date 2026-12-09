@@ -21,6 +21,12 @@ export function icon(name) {
 // El tema se guarda en localStorage para recordarlo entre pantallas.
 // (El <head> de cada página ya lo aplica antes de pintar, para evitar parpadeo.)
 
+// Prepara la barra lateral de cada pantalla: tema y usuario conectado
+export function initShell() {
+  initTheme();
+  initUser();
+}
+
 export function initTheme() {
   const button = document.getElementById('theme-toggle');
   if (!button) return;
@@ -44,6 +50,58 @@ export function initTheme() {
   });
 
   paint();
+}
+
+// --- Usuario conectado -------------------------------------------------------
+// El veterinario que ingresó se guarda en sessionStorage (ver ingreso.page.js).
+// El <head> de cada página ya redirige a ingreso.html si no hay sesión.
+
+export function getUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem('vetcare-user'));
+  } catch {
+    return null;
+  }
+}
+
+function initUser() {
+  const footer = document.querySelector('.sidebar__footer');
+  const user = getUser();
+  if (!footer || !user) return;
+
+  const chip = document.createElement('div');
+  chip.className = 'user-chip';
+  const initials = document.createElement('span');
+  initials.className = 'user-chip__avatar';
+  initials.textContent = user.nombre
+    .split(' ')
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+  initials.title = user.nombre;
+  const text = document.createElement('span');
+  text.className = 'user-chip__text';
+  const name = document.createElement('strong');
+  // Nombre + primer apellido para que quepa; el nombre completo queda en el title
+  name.textContent = user.nombre.split(' ').slice(0, 2).join(' ');
+  name.title = user.nombre;
+  const role = document.createElement('span');
+  role.textContent = user.especialidad;
+  text.append(name, role);
+
+  const logout = document.createElement('button');
+  logout.type = 'button';
+  logout.className = 'user-chip__logout';
+  logout.title = 'Cerrar sesión';
+  logout.setAttribute('aria-label', 'Cerrar sesión');
+  logout.appendChild(icon('logout'));
+  logout.addEventListener('click', () => {
+    sessionStorage.removeItem('vetcare-user');
+    window.location.href = new URL('../../ingreso.html', import.meta.url).href;
+  });
+
+  chip.append(initials, text, logout);
+  footer.prepend(chip);
 }
 
 // --- Notificaciones flotantes (toast) ---------------------------------------

@@ -1,5 +1,5 @@
 import { getPetsPage, deletePet } from '../api/pets.api.js';
-import { icon, initTheme, toast, showBanner, hideBanner, speciesEmoji } from '../ui/ui.js';
+import { icon, initShell, toast, showBanner, hideBanner, speciesEmoji } from '../ui/ui.js';
 
 const tbody = document.getElementById('pets-tbody');
 const searchInput = document.getElementById('search-input');
@@ -347,7 +347,7 @@ reloadBtn.addEventListener('click', () => {
 
 // --- Inicio ---------------------------------------------------------------------
 
-initTheme();
+initShell();
 searchInput.value = state.q;
 if (![10, 20, 50].includes(state.limit)) state.limit = 10;
 pageSizeSelect.value = String(state.limit);

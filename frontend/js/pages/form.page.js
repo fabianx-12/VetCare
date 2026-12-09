@@ -1,7 +1,7 @@
 import { getPet, createPet, updatePet } from '../api/pets.api.js';
 import { getClients } from '../api/clients.api.js';
 import { getBreeds } from '../api/breeds.api.js';
-import { initTheme, toast, showBanner, hideBanner, speciesEmoji } from '../ui/ui.js';
+import { initShell, toast, showBanner, hideBanner, speciesEmoji } from '../ui/ui.js';
 
 const form = document.getElementById('pet-form');
 const formTitle = document.getElementById('form-title');
@@ -254,7 +254,7 @@ async function handleSubmit(event) {
 // --- Inicio ----------------------------------------------------------------
 
 async function init() {
-  initTheme();
+  initShell();
 
   // La fecha de nacimiento no puede ser futura: el máximo es hoy
   birthDateInput.max = todayISO();

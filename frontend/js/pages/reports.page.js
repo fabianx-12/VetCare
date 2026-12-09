@@ -4,7 +4,7 @@ import {
   getReporteEspecies,
   getReporteRazasFrecuentes,
 } from '../api/reports.api.js';
-import { initTheme, renderBarChart } from '../ui/ui.js';
+import { initShell, renderBarChart } from '../ui/ui.js';
 
 // Convierte la fecha que manda la API (ej. "2026-12-15T14:30:00.000Z")
 // a un texto legible en español: "15/12/2026, 09:30 a. m."
@@ -199,7 +199,7 @@ const observer = new IntersectionObserver(
 );
 document.querySelectorAll('.report').forEach((section) => observer.observe(section));
 
-initTheme();
+initShell();
 
 // Se cargan los 4 al mismo tiempo (cada uno es una petición independiente)
 for (const reporte of REPORTES) {
