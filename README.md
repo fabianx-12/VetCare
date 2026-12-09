@@ -361,13 +361,13 @@ Capturas de la aplicación con datos de prueba.
 
 ![Página de reportes](./docs/screenshots/reportes.jpeg)
 
-**Formulario crear / editar** (`frontend/pages/form.html`): listas de dueños y razas cargadas desde la base y validaciones en el navegador.
+**Formulario de nueva mascota** (`frontend/pages/form.html`): listas de dueños y razas cargadas desde la base, validaciones y vista previa.
 
-![Formulario de mascota](./docs/screenshots/2-formulario.png)
+![Formulario de nueva mascota](./docs/screenshots/nueva-mascota.jpeg)
 
-**Error claro al eliminar** una mascota con citas o vacunas (la API responde `409` y la pantalla muestra el mensaje).
+**Error al eliminar una mascota con citas o vacunas** (la API responde `409` y la pantalla muestra el mensaje).
 
-![Mensaje de error al eliminar](./docs/screenshots/3-error-eliminar.png)
+![Error al eliminar mascota](./docs/screenshots/eliminar-mascota.jpeg)
 
 ---
 
