@@ -1732,6 +1732,11 @@ a.kpi:hover {
   transition: opacity 0.25s, transform 0.25s;
 }
 
+/* Al cargar la página, Patitas asoma desde abajo con un rebote */
+.bot-fab {
+  animation: patitas-enter 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.3s backwards;
+}
+
 .bot-fab.is-hidden {
   opacity: 0;
   transform: translateY(20px) scale(0.8);
@@ -1742,7 +1747,8 @@ a.kpi:hover {
 .bot-fab__tilt {
   display: block;
   width: 100%;
-  animation: bob 3.5s ease-in-out infinite;
+  transform-origin: 50% 100%; /* los pies quedan quietos al respirar y saltar */
+  animation: patitas-breathe 3s ease-in-out infinite, patitas-hop 7s ease-in-out 2s infinite;
 }
 
 .bot-fab__face {
@@ -1758,13 +1764,19 @@ a.kpi:hover {
   scale: 1.08;
 }
 
+/* Al pasar el mouse mueve la cabeza como contento */
+.bot-fab:hover .bot-fab__face {
+  transform-origin: 50% 90%;
+  animation: patitas-wag 0.55s ease-in-out infinite;
+}
+
 .bot-fab__shadow {
   width: 70%;
   height: 10px;
   margin-top: -6px;
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(0, 0, 0, 0.28), transparent 70%);
-  animation: shadow 3.5s ease-in-out infinite;
+  animation: patitas-shadow 7s ease-in-out 2s infinite;
 }
 
 /* La sombra se achica cuando el perrito "sube" */
@@ -1803,6 +1815,74 @@ a.kpi:hover {
   60% {
     scale: 0.96;
     rotate: 3deg;
+  }
+}
+
+/* --- Animación de Patitas (esquina) ---------------------------------------
+   respira (todo el tiempo), salta cada 7 s con aplastamiento al caer, y la
+   sombra se achica mientras está en el aire. Solo transform/scale: no mueve
+   el resto de la página. */
+@keyframes patitas-breathe {
+  50% {
+    scale: 0.985 1.025;
+  }
+}
+
+@keyframes patitas-hop {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  74% {
+    transform: translateY(0) scale(1.06, 0.9); /* se agacha para saltar */
+  }
+  82% {
+    transform: translateY(-16px) scale(0.97, 1.06) rotate(-4deg); /* en el aire */
+  }
+  90% {
+    transform: translateY(0) scale(1.07, 0.9); /* cae y se aplasta */
+  }
+  95% {
+    transform: translateY(-3px) scale(0.99, 1.02) rotate(2deg);
+  }
+}
+
+@keyframes patitas-shadow {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  82% {
+    transform: scale(0.65);
+    opacity: 0.45;
+  }
+  90% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes patitas-wag {
+  0%,
+  100% {
+    rotate: -5deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+
+@keyframes patitas-enter {
+  from {
+    opacity: 0;
+    transform: translateY(70px) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.05);
   }
 }
 
