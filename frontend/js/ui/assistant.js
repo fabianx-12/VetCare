@@ -5,6 +5,7 @@
 
 import { getPetsPage } from '../api/pets.api.js';
 import { getReporteCitasProgramadas, getReporteSinVacunas } from '../api/reports.api.js';
+import { getCitasVeterinario } from '../api/veterinarians.api.js';
 import { speciesEmoji, getUser } from './ui.js';
 
 // Rutas de las pantallas, calculadas desde este archivo (sirve en / y en /pages/)
@@ -20,8 +21,9 @@ const TIPS = [
 ];
 
 const ACTIONS = [
+  { id: 'miscitas', label: '🩺 Mis citas' },
   { id: 'buscar', label: '🔍 Buscar mascota' },
-  { id: 'citas', label: '📅 Próximas citas' },
+  { id: 'citas', label: '📅 Citas de la clínica' },
   { id: 'vacunas', label: '💉 Sin vacunas' },
   { id: 'registrar', label: '➕ Registrar' },
   { id: 'eliminar', label: '❓ ¿Por qué no puedo eliminar?' },
@@ -55,7 +57,8 @@ function say(...parts) {
   }
   row.append(el('span', 'bot-msg__avatar', '🐶'), bubble);
   log.appendChild(row);
-  scrollDown();
+  // Respuestas largas: que se vea el comienzo del mensaje, no el final
+  log.scrollTop = Math.min(row.offsetTop - 12, log.scrollHeight);
   return bubble;
 }
 
@@ -146,12 +149,7 @@ async function showAppointments() {
     const next = citas.filter((c) => new Date(c.fecha_hora).getTime() >= now).slice(0, 3);
     const shown = next.length ? next : citas.slice(0, 3);
     const items = shown.map((c) => {
-      const fecha = new Date(c.fecha_hora).toLocaleString('es-CO', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      const fecha = formatFecha(c.fecha_hora);
       const li = el('li');
       li.append(el('strong', '', `${fecha}`), document.createTextNode(` · ${c.mascota} con ${c.veterinario}`));
       return li;
@@ -164,6 +162,52 @@ async function showAppointments() {
   } catch (error) {
     done();
     say(`No pude traer las citas: ${error.message}`);
+  }
+}
+
+function formatFecha(valor) {
+  return new Date(valor).toLocaleString('es-CO', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+// "Mis citas": solo las del veterinario que inició sesión.
+// El filtro lo hace la base: GET /api/veterinarians/:id/citas (WHERE T1.veterinarian_id = $1)
+async function showMyAppointments() {
+  const user = getUser();
+  if (!user) {
+    say('Primero tienes que iniciar sesión. 🔐');
+    return;
+  }
+  const done = typing();
+  try {
+    const citas = await getCitasVeterinario(user.id);
+    done();
+    const nombre = user.nombre.split(' ')[0];
+    if (!citas.length) {
+      say(`${nombre}, no tienes citas programadas. ¡Día tranquilo! 🎉`);
+      return;
+    }
+    const items = citas.map((c) => {
+      const li = el('li', 'bot-list__cita');
+      li.append(
+        el('strong', '', formatFecha(c.fecha_hora)),
+        el('span', '', `${c.mascota} · ${c.motivo}`),
+        el('span', 'bot-list__meta', `Dueño: ${c.dueno} · ☎ ${c.telefono_dueno}`)
+      );
+      return li;
+    });
+    say(
+      `${nombre}, tienes ${citas.length} ${citas.length === 1 ? 'cita programada' : 'citas programadas'}:`,
+      list(items)
+    );
+  } catch (error) {
+    done();
+    say(`No pude traer tus citas: ${error.message}`);
   }
 }
 
@@ -194,6 +238,9 @@ function runAction(id, echo = true) {
       waitingSearch = true;
       say('¿A quién buscamos? Escribe el nombre de la mascota, el dueño, la raza o la especie. 🐾');
       input.focus();
+      break;
+    case 'miscitas':
+      showMyAppointments();
       break;
     case 'citas':
       showAppointments();
@@ -231,6 +278,7 @@ function handleText(text) {
   }
   if (/hola|buenas|hey/.test(t)) return say('¡Hola! 🐶 ¿En qué te ayudo? Usa los botones o escríbeme.');
   if (/gracias/.test(t)) return say('¡Con gusto! Guau. 🐾');
+  if (/mis citas|mi agenda|mis pacientes/.test(t)) return showMyAppointments();
   if (/cita/.test(t)) return showAppointments();
   if (/vacun/.test(t)) return showWithoutVaccines();
   if (/registr|nueva|crear|agregar/.test(t)) return runAction('registrar', false);

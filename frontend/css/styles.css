@@ -2026,3 +2026,12 @@ a.kpi:hover {
 .bot-panel__menu:hover {
   background: rgba(255, 255, 255, 0.22);
 }
+
+.bot-list__cita {
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--brand);
+}
