@@ -11,6 +11,42 @@ import { speciesEmoji, getUser } from './ui.js';
 // Rutas de las pantallas, calculadas desde este archivo (sirve en / y en /pages/)
 const page = (path) => new URL(`../../${path}`, import.meta.url).href;
 
+// Imágenes de Patitas (diseño entregado por el equipo, optimizadas a .webp)
+const IMG_FACE = new URL('../../assets/patitas/patitas-cara.webp', import.meta.url).href;
+const IMG_FULL = new URL('../../assets/patitas/patitas.webp', import.meta.url).href;
+
+// Imagen decorativa (alt vacío: el lector de pantalla ya lee el texto)
+function img(src, className) {
+  const image = document.createElement('img');
+  image.src = src;
+  image.alt = '';
+  image.className = className;
+  image.draggable = false;
+  return image;
+}
+
+// --- Efecto 3D ------------------------------------------------------------------
+// La imagen se inclina hacia donde está el mouse (rotateX / rotateY con
+// perspectiva en CSS). Aquí solo se calculan los grados y se pasan como
+// variables CSS --rx y --ry.
+function tiltTowards(target, event, max = 18) {
+  const r = target.getBoundingClientRect();
+  const dx = (event.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
+  const dy = (event.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2);
+  const clamp = (v) => Math.max(-1, Math.min(1, v));
+  target.style.setProperty('--ry', `${(clamp(dx) * max).toFixed(1)}deg`);
+  target.style.setProperty('--rx', `${(-clamp(dy) * max).toFixed(1)}deg`);
+}
+
+// Pequeño "ladrido" (rebote) cada vez que Patitas responde
+function bark() {
+  for (const node of document.querySelectorAll('.bot-fab, .bot-hero')) {
+    node.classList.remove('is-talking');
+    void node.offsetWidth; // reinicia la animación
+    node.classList.add('is-talking');
+  }
+}
+
 const TIPS = [
   'Los perros adultos necesitan refuerzo de vacunas una vez al año. 🐶',
   'Los gatos duermen entre 12 y 16 horas al día: ¡es normal! 🐱',
@@ -55,8 +91,9 @@ function say(...parts) {
   for (const part of parts) {
     bubble.append(typeof part === 'string' ? document.createTextNode(part) : part);
   }
-  row.append(el('span', 'bot-msg__avatar', '🐶'), bubble);
+  row.append(img(IMG_FACE, 'bot-msg__avatar'), bubble);
   log.appendChild(row);
+  bark();
   // Respuestas largas: que se vea el comienzo del mensaje, no el final
   log.scrollTop = Math.min(row.offsetTop - 12, log.scrollHeight);
   return bubble;
@@ -74,7 +111,7 @@ function typing() {
   const row = el('div', 'bot-msg bot-msg--bot');
   const bubble = el('div', 'bot-msg__bubble bot-typing');
   bubble.append(el('span'), el('span'), el('span'));
-  row.append(el('span', 'bot-msg__avatar', '🐶'), bubble);
+  row.append(img(IMG_FACE, 'bot-msg__avatar'), bubble);
   log.appendChild(row);
   scrollDown();
   return () => row.remove();
@@ -306,9 +343,21 @@ function toggle(open) {
 }
 
 function greet() {
+  // Patitas de cuerpo entero, flotando y con efecto 3D
+  const hero = el('div', 'bot-hero');
+  const stage = el('div', 'bot-hero__stage');
+  stage.append(el('span', 'bot-hero__glow'), img(IMG_FULL, 'bot-hero__dog'), el('span', 'bot-hero__shadow'));
+  hero.appendChild(stage);
+  log.appendChild(hero);
+  panel.addEventListener('mousemove', (e) => tiltTowards(hero, e, 22));
+  panel.addEventListener('mouseleave', () => {
+    hero.style.setProperty('--rx', '0deg');
+    hero.style.setProperty('--ry', '0deg');
+  });
+
   const user = getUser();
   const nombre = user ? user.nombre.split(' ')[0] : '';
-  say(`¡Guau! Hola${nombre ? `, ${nombre}` : ''}. Soy Patitas 🐶, el asistente de VetCare. ¿Qué necesitas?`);
+  say(`¡Guau! Hola${nombre ? `, ${nombre}` : ''}. Soy Patitas, el asistente de VetCare. ¿Qué necesitas?`);
   chips();
 }
 
@@ -319,7 +368,11 @@ export function mountAssistant() {
   fab.type = 'button';
   fab.setAttribute('aria-label', 'Abrir asistente Patitas');
   fab.setAttribute('aria-expanded', 'false');
-  fab.append(el('span', 'bot-fab__face', '🐶'));
+  const tilt = el('span', 'bot-fab__tilt');
+  tilt.appendChild(img(IMG_FACE, 'bot-fab__face'));
+  fab.appendChild(tilt);
+  // La cara del botón "mira" hacia el mouse en toda la pantalla
+  document.addEventListener('mousemove', (e) => tiltTowards(fab, e, 25));
 
   // Globito de saludo (solo la primera vez en la sesión)
   if (!sessionStorage.getItem('vetcare-bot-hello')) {
@@ -335,9 +388,9 @@ export function mountAssistant() {
 
   const header = el('header', 'bot-panel__header');
   const title = el('div', 'bot-panel__title');
-  title.append(el('span', 'bot-panel__face', '🐶'));
+  title.append(img(IMG_FACE, 'bot-panel__face'));
   const titleText = el('div');
-  titleText.append(el('strong', '', 'Patitas'), el('span', '', 'Asistente de VetCare · en línea'));
+  titleText.append(el('strong', '', 'Patitas'), el('span', '', 'Asistente · en línea'));
   title.appendChild(titleText);
   // Botón para volver a ver las opciones en cualquier momento
   const menu = el('button', 'bot-panel__menu', 'Opciones');
