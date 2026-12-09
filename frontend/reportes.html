@@ -21,14 +21,78 @@
     </header>
 
     <main class="container main-content">
-      <!-- Reporte 3: una tarjeta por reporte. José y Gian copian esta <section> para los suyos -->
+      <!-- Reporte 1: JOIN de 4 tablas (pets, appointments, veterinarians, clients) -->
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Reporte 1: Citas programadas</h2>
+            <p class="muted">¿Qué citas están programadas, de qué mascota, con qué veterinario y a qué teléfono se llama al dueño para confirmarlas?</p>
+            <p class="muted"><strong>Tipo de consulta:</strong> JOIN de 4 tablas (pets, appointments, veterinarians, clients)</p>
+          </div>
+        </div>
+
+        <div id="reporte1-status" class="status" hidden></div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Cita</th>
+                <th>Fecha y hora</th>
+                <th>Mascota</th>
+                <th>Dueño</th>
+                <th>Teléfono dueño</th>
+                <th>Veterinario</th>
+                <th>Motivo</th>
+              </tr>
+            </thead>
+            <tbody id="reporte1-tbody">
+              <tr>
+                <td colspan="7" class="table__empty">Cargando reporte...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reporte 2: LEFT JOIN (mascotas sin vacunas) -->
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Reporte 2: Mascotas activas sin vacunas</h2>
+            <p class="muted">¿Qué mascotas activas no tienen ninguna vacuna registrada y quién es su dueño para contactarlo?</p>
+            <p class="muted"><strong>Tipo de consulta:</strong> LEFT JOIN (mascotas sin vacunas)</p>
+          </div>
+        </div>
+
+        <div id="reporte2-status" class="status" hidden></div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Mascota</th>
+                <th>Dueño</th>
+                <th>Teléfono dueño</th>
+              </tr>
+            </thead>
+            <tbody id="reporte2-tbody">
+              <tr>
+                <td colspan="4" class="table__empty">Cargando reporte...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reporte 3: Función de agregado + GROUP BY -->
       <section class="card">
         <div class="card__header">
           <div>
             <h2>Reporte 3: Mascotas activas por especie</h2>
-            <p class="muted">
-              ¿Cuántas mascotas activas hay de cada especie y cuál es su peso promedio, mínimo y máximo?
-            </p>
+            <p class="muted">¿Cuántas mascotas activas hay de cada especie y cuál es su peso promedio, mínimo y máximo?</p>
+            <p class="muted"><strong>Tipo de consulta:</strong> Función de agregado + GROUP BY</p>
           </div>
         </div>
 
@@ -48,6 +112,37 @@
             <tbody id="reporte3-tbody">
               <tr>
                 <td colspan="5" class="table__empty">Cargando reporte...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reporte 4: GROUP BY + HAVING -->
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2>Reporte 4: Razas más frecuentes</h2>
+            <p class="muted">¿Qué razas tienen más de 4 mascotas activas y cuál es su peso promedio?</p>
+            <p class="muted"><strong>Tipo de consulta:</strong> GROUP BY + HAVING</p>
+          </div>
+        </div>
+
+        <div id="reporte4-status" class="status" hidden></div>
+
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Raza</th>
+                <th>Especie</th>
+                <th>Total mascotas</th>
+                <th>Peso promedio (kg)</th>
+              </tr>
+            </thead>
+            <tbody id="reporte4-tbody">
+              <tr>
+                <td colspan="4" class="table__empty">Cargando reporte...</td>
               </tr>
             </tbody>
           </table>
