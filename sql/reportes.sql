@@ -53,7 +53,7 @@ WHERE
 ORDER BY
     T2.scheduled_at, T2.id;
 
--- Resultado: pendiente de probar contra la base (ver nota al final del PR).
+-- Resultado verificado en Neon (9 dic 2026): 13 citas programadas.
 
 
 
@@ -92,7 +92,7 @@ WHERE
 ORDER BY
     T1.name, T1.id;
 
--- Resultado: pendiente de probar contra la base (ver nota al final del PR).
+-- Resultado verificado en Neon (9 dic 2026): 20 mascotas activas sin vacunas.
 
 
 -- ---------------------------------------------------------------------
