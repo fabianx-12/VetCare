@@ -102,8 +102,44 @@ const getReporteSinVacunas = async (req, res, next) => {
   }
 };
 
+// GET /api/reports/razas-frecuentes -> reporte 4 (GROUP BY + HAVING)
+// Pregunta: ¿qué razas tienen más de 4 mascotas activas y cuál es su peso promedio?
+// (La consulta es la de Gian en sql/reportes.sql, sin el ; final.)
+const getReporteRazasFrecuentes = async (req, res, next) => {
+  const sql = `
+    SELECT
+        T2.name                     AS raza,
+        T3.name                     AS especie,
+        COUNT(T1.id)                AS total_mascotas,
+        ROUND(AVG(T1.weight_kg), 2) AS peso_promedio_kg
+    FROM
+        vetcare.pets T1
+        INNER JOIN vetcare.breeds T2
+        ON T1.breed_id = T2.id
+        INNER JOIN vetcare.species T3
+        ON T2.species_id = T3.id
+    WHERE
+        T1.is_active = TRUE
+    GROUP BY
+        T2.id, T2.name, T3.name
+    HAVING
+        COUNT(T1.id) > 4
+    ORDER BY
+        total_mascotas DESC, T2.name
+  `;
+
+  try {
+    const result = await pool.query(sql);
+    res.json(result.rows);
+  } catch (error) {
+    error.publicMessage = 'No se pudo generar el reporte';
+    next(error);
+  }
+};
+
 module.exports = {
   getReporteEspecies,
   getReporteCitasProgramadas,
   getReporteSinVacunas,
+  getReporteRazasFrecuentes,
 };

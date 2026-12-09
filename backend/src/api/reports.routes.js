@@ -3,6 +3,7 @@ const {
   getReporteEspecies,
   getReporteCitasProgramadas,
   getReporteSinVacunas,
+  getReporteRazasFrecuentes,
 } = require('../controllers/reports.controller');
 
 const router = express.Router();
@@ -15,5 +16,8 @@ router.get('/citas-programadas', getReporteCitasProgramadas);
 
 // GET /api/reports/sin-vacunas -> reporte 2 (LEFT JOIN)
 router.get('/sin-vacunas', getReporteSinVacunas);
+
+// GET /api/reports/razas-frecuentes -> reporte 4 (GROUP BY + HAVING)
+router.get('/razas-frecuentes', getReporteRazasFrecuentes);
 
 module.exports = router;
