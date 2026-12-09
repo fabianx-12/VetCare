@@ -8,7 +8,10 @@ const statusBanner = document.getElementById('status-banner');
 // Número de columnas de la tabla (ID, Mascota, Dueño, Raza, Especie, Acciones)
 const COLUMNS = 6;
 
-let allPets = [];
+// Para la búsqueda: espera a que el usuario deje de escribir (ver más abajo)
+let searchTimer = null;
+// Número de la última búsqueda enviada: si llega una respuesta vieja, se ignora
+let lastRequest = 0;
 
 // --- Mensajes al usuario -------------------------------------------------
 
@@ -92,36 +95,40 @@ function renderPets(pets) {
   }
 }
 
-// --- Buscador (por ahora filtra en el navegador) -------------------------
-
-function filterPets() {
-  const term = searchInput.value.trim().toLowerCase();
-  if (!term) {
-    renderPets(allPets);
-    return;
-  }
-
-  const filtered = allPets.filter((pet) =>
-    [pet.mascota, pet.dueno, pet.raza, pet.especie].some((value) =>
-      String(value).toLowerCase().includes(term)
-    )
-  );
-  renderPets(filtered);
-}
-
-// --- Cargar desde la API --------------------------------------------------
+// --- Cargar desde la API (con o sin búsqueda) -----------------------------
+// La búsqueda la hace la base de datos: GET /api/pets?q=texto ejecuta
+// WHERE ... ILIKE $1 en el servidor (ver pets.controller.js).
 
 async function loadPets() {
+  const requestId = ++lastRequest;
+  const term = searchInput.value;
   renderMessageRow('Cargando mascotas...');
 
   try {
-    allPets = await getPets();
-    filterPets();
+    const pets = await getPets(term);
+    // Si mientras tanto se envió otra búsqueda, esta respuesta ya no sirve
+    if (requestId !== lastRequest) return;
+
+    if (!pets.length && term.trim()) {
+      renderMessageRow(`No se encontraron mascotas para "${term.trim()}".`);
+      return;
+    }
+    renderPets(pets);
   } catch (error) {
-    allPets = [];
+    if (requestId !== lastRequest) return;
     renderPets([]);
     showError(`No se pudo cargar el listado: ${error.message}`);
   }
+}
+
+// Espera 300 ms después de la última tecla antes de consultar:
+// así no se manda una petición a la base por cada letra.
+function onSearchInput() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    clearStatus();
+    loadPets();
+  }, 300);
 }
 
 // --- Eliminar -------------------------------------------------------------
@@ -159,7 +166,7 @@ tbody.addEventListener('click', (event) => {
   if (button) handleDelete(button);
 });
 
-searchInput.addEventListener('input', filterPets);
+searchInput.addEventListener('input', onSearchInput);
 reloadBtn.addEventListener('click', () => {
   clearStatus();
   loadPets();

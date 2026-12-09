@@ -1,8 +1,12 @@
 import { apiRequest } from './client.js';
 
 // GET /api/pets -> listado con dueño, raza y especie
-export function getPets() {
-  return apiRequest('/pets');
+// GET /api/pets?q=texto -> la búsqueda la hace el servidor con ILIKE $1
+export function getPets(q = '') {
+  const texto = q.trim();
+  if (!texto) return apiRequest('/pets');
+  // encodeURIComponent: espacios, tildes o "&" viajan bien en la URL
+  return apiRequest(`/pets?q=${encodeURIComponent(texto)}`);
 }
 
 // DELETE /api/pets/:id -> elimina una mascota.
