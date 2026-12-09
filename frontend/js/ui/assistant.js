@@ -364,6 +364,26 @@ function greet() {
   chips();
 }
 
+// Mensaje del globito según la pantalla en la que está el usuario
+function pageGreeting() {
+  const path = window.location.pathname;
+  const user = getUser();
+  const nombre = user ? user.nombre.split(' ')[0] : '';
+  if (path.endsWith('inicio.html')) {
+    return { text: `¡Hola${nombre ? `, ${nombre}` : ''}! ¿Vemos tus citas? 🩺`, action: 'miscitas' };
+  }
+  if (path.endsWith('form.html')) {
+    return new URLSearchParams(window.location.search).get('id')
+      ? { text: '¿Actualizamos sus datos? ✏️' }
+      : { text: '¡Un paciente nuevo! 🐶' };
+  }
+  if (path.endsWith('reportes.html')) {
+    return { text: '¿Te muestro las mascotas sin vacunas? 💉', action: 'vacunas' };
+  }
+  // Listado (index.html o la carpeta sola)
+  return { text: '¿Buscas a alguien? Te ayudo 🔍', action: 'buscar' };
+}
+
 export function mountAssistant() {
   if (document.querySelector('.bot-fab')) return;
 
@@ -378,13 +398,17 @@ export function mountAssistant() {
   // La cara del botón "mira" hacia el mouse en toda la pantalla
   document.addEventListener('mousemove', (e) => tiltTowards(fab, e, 25));
 
-  // Globito de saludo (solo la primera vez en la sesión)
-  if (!sessionStorage.getItem('vetcare-bot-hello')) {
-    sessionStorage.setItem('vetcare-bot-hello', '1');
-    const hello = el('div', 'bot-hello', '¡Hola! Soy Patitas. ¿Te ayudo? 🐾');
-    document.body.appendChild(hello);
-    setTimeout(() => hello.remove(), 6000);
-  }
+  // Globito con un mensaje según la pantalla. Al tocarlo, abre el chat
+  // y hace directamente lo que ofrece.
+  const tip = pageGreeting();
+  const hello = el('button', 'bot-hello', tip.text);
+  hello.type = 'button';
+  hello.addEventListener('click', () => {
+    toggle(true);
+    if (tip.action) runAction(tip.action);
+  });
+  document.body.appendChild(hello);
+  setTimeout(() => hello.remove(), 7000);
 
   panel = el('section', 'bot-panel');
   panel.hidden = true;
