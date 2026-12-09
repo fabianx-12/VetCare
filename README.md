@@ -49,9 +49,8 @@ El repositorio separa de forma independiente el **backend**, el **frontend**, lo
 | Backend (Express + `pg.Pool`) | Implementado | Arquitectura por capas en [`backend/`](./backend/) (`config/pool.js`, `controllers/`, `api/`, `middlewares/`, `app.js`, `server.js`) |
 | CRUD de `vetcare.pets` | Implementado (Avance 2) | `GET`, `GET /:id`, `POST`, `PUT`, `DELETE` en [`pets.controller.js`](./backend/src/controllers/pets.controller.js), SQL a mano y parametrizado (`$1, $2...`) |
 | Manejo de errores | Implementado (Avance 2) | Validación previa (400), 404, 409 al borrar mascota con citas o vacunas, códigos de PostgreSQL en [`errorHandler.js`](./backend/src/middlewares/errorHandler.js) |
-| Pantallas | Implementado (Avance 2) | Listado [`index.html`](./frontend/index.html) y formulario crear/editar [`pages/form.html`](./frontend/pages/form.html) con listas de dueños y razas desde la base |
-| Preguntas de los 4 reportes | Implementado (Avance 2) | Pregunta de negocio y consulta de cada reporte en [`sql/reportes.sql`](./sql/reportes.sql) |
-| Página de reportes, `sql/crud.sql` | En progreso | Para la entrega final (10 dic) |
+| Pantallas | Implementado | Ingreso de demostración, inicio, listado y formulario de mascotas, y página de los cuatro reportes en [`frontend/`](./frontend/) |
+| CRUD y documentación SQL | Implementado | Consultas parametrizadas del CRUD en [`sql/crud.sql`](./sql/crud.sql) y cuatro reportes en [`sql/reportes.sql`](./sql/reportes.sql) |
 
 ---
 
@@ -132,50 +131,35 @@ Adicionalmente, el script [`01_schema.sql`](./database/ddl/01_schema.sql) revoca
 VetCare/
 ├── backend/
 │   ├── src/
-│   │   ├── config/
-│   │   │   └── pool.js              # Pool de conexiones PostgreSQL (lee backend/.env)
-│   │   ├── controllers/
-│   │   │   └── pets.controller.js   # Controladores del módulo de mascotas
-│   │   ├── middlewares/
-│   │   │   └── errorHandler.js      # Manejo centralizado de 404 y errores de PostgreSQL
-│   │   ├── api/
-│   │   │   ├── index.js             # Enrutador principal /api (/health y módulos)
-│   │   │   ├── pets.routes.js       # Rutas del recurso /api/pets
-│   │   │   ├── clients.routes.js    # GET /api/clients (lista de dueños)
-│   │   │   ├── breeds.routes.js     # GET /api/breeds (lista de razas)
-│   │   │   └── reports.routes.js    # GET /api/reports/...
-│   │   ├── app.js                   # Configuración de Express (CORS, JSON y rutas)
-│   │   └── server.js                # Punto de entrada y cierre controlado del servidor
-│   ├── .env.example                 # Plantilla de variables de entorno
-│   ├── package.json                 # Dependencias y scripts del backend
+│   │   ├── api/                     # Rutas para auth, catálogos, mascotas, reportes y veterinarios
+│   │   ├── config/pool.js           # Pool PostgreSQL (lee backend/.env)
+│   │   ├── controllers/             # Consultas SQL y respuestas de la API
+│   │   ├── middlewares/errorHandler.js
+│   │   ├── app.js                   # Express, CORS, JSON y rutas
+│   │   └── server.js                # Inicio y cierre del servidor
+│   ├── .env.example                 # Plantilla de configuración
+│   ├── package.json
 │   └── package-lock.json
 ├── frontend/
-│   ├── assets/                      # Recursos estáticos (imágenes, íconos)
-│   ├── css/
-│   │   └── styles.css               # Hoja de estilos principal
+│   ├── assets/                      # Íconos e imágenes de Patitas
+│   ├── css/                         # Estilos compartidos, formulario e ingreso
 │   ├── js/
-│   │   ├── api/
-│   │   │   ├── client.js            # Cliente HTTP base con fetch()
-│   │   │   └── pets.api.js          # Llamadas al recurso /api/pets
-│   │   └── pages/
-│   │       └── pets.page.js         # Lógica e interacción de la vista principal
-│   ├── pages/                       # Vistas HTML adicionales (formularios, reportes)
-│   └── index.html                   # Vista principal: listado de mascotas
-├── database/
-│   └── ddl/
-│       ├── 00_database_roles.sql    # Creación de roles (vetcare_admin, vetcare_app) y BD vetcare
-│       ├── 01_schema.sql            # Creación del esquema vetcare y sus 16 tablas
-│       ├── 02_seed.sql              # Inserción de datos iniciales de prueba
-│       └── 03_permissions.sql       # Asignación de permisos mínimos a vetcare_app y verificación
+│   │   ├── api/                     # Cliente HTTP y funciones por recurso
+│   │   ├── pages/                   # Lógica de ingreso, inicio, mascotas y reportes
+│   │   └── ui/                      # Componentes compartidos y asistente
+│   ├── pages/form.html              # Crear y editar mascotas
+│   ├── ingreso.html                 # Ingreso de demostración
+│   ├── inicio.html                  # Resumen de la clínica
+│   ├── index.html                   # Listado de mascotas
+│   └── reportes.html                # Página de los cuatro reportes
+├── database/ddl/                    # Roles, esquema, datos semilla y permisos
 ├── docs/
-│   ├── diagrams/
-│   │   ├── arquitectura.png         # Diagrama de arquitectura (también en .svg)
-│   │   ├── arquitectura.svg
-│   │   ├── flujo_usuario.png        # Flujo de navegación y manejo de errores (también en .svg)
-│   │   ├── flujo_usuario.svg
-│   │   ├── modelo_er.png            # Diagrama Entidad-Relación (también en .svg)
-│   │   └── modelo_er.svg
-│   └── screenshots/                 # Capturas de las pantallas (listado, formulario, error 409)
+│   ├── diagrams/                    # Arquitectura, modelo ER y flujo
+│   └── screenshots/                 # Capturas de las pantallas
+├── sql/
+│   ├── crud.sql                     # Consultas del CRUD documentadas
+│   └── reportes.sql                 # Preguntas de negocio y consultas
+├── AGENTS.md
 ├── .gitignore
 └── README.md
 ```
@@ -192,7 +176,7 @@ VetCare/
 ### 1. Clonar el repositorio
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/fabianx-12/VetCare.git
 cd VetCare
 ```
 
@@ -200,7 +184,7 @@ cd VetCare
 
 Ejecuta los scripts de [`database/ddl/`](./database/ddl/) en el **orden estricto** indicado a continuación:
 
-> **Advertencia:** antes de ejecutar `00_database_roles.sql`, actualiza las contraseñas de `vetcare_admin` y `vetcare_app` dentro del archivo (Neon exige mínimo 12 caracteres con mayúsculas, minúsculas, números y símbolos). Ten en cuenta que los scripts `00` y `01` eliminan y recrean la base/esquema si ya existen.
+> **Advertencia:** `00_database_roles.sql` elimina y vuelve a crear la base `vetcare` y los roles; `01_schema.sql` recrea el esquema. Ejecútalos solo al provisionar una base nueva o descartable: al repetirlos se pierden los datos existentes. Las contraseñas del script 00 son de ejemplo; reemplázalas solo en una copia local no versionada o cambia las claves de los roles en Neon. No subas contraseñas ni modifiques los scripts versionados de `database/ddl/`.
 
 1. **Roles y base de datos** (conectado a la base por defecto, p. ej. `neondb`, con el rol dueño del proyecto como `neondb_owner`):
 
@@ -266,6 +250,8 @@ python3 -m http.server 5500
 
 Luego abre `http://localhost:5500` en el navegador.
 
+La página de mascotas redirige al ingreso si no hay una sesión de demostración en el navegador. Para ingresar, usa el correo y la tarjeta profesional de un veterinario activo incluido en los datos semilla. Este flujo solo identifica al usuario con datos existentes: no hay contraseñas almacenadas ni autenticación adecuada para producción.
+
 ---
 
 ## Documentación de la API
@@ -287,50 +273,45 @@ Verifica el estado del servicio backend:
 
 #### `GET /api/pets`
 
-Retorna el listado completo de mascotas registradas, ordenadas por `p.id`, enriquecido mediante `JOIN` con el nombre completo de su dueño, su raza y su especie.
+Retorna las mascotas con nombre del dueño, raza, especie, sexo y estado. Sin parámetros de paginación devuelve un arreglo; admite búsqueda en SQL mediante `q` y paginación con `page` y `limit`.
 
 **Ejemplo de petición:**
 
 ```bash
-curl http://localhost:3000/api/pets
+curl "http://localhost:3000/api/pets?q=luna&page=1&limit=10"
 ```
 
-**Respuesta exitosa (`200 OK`):**
-
-```json
-[
-  {
-    "id": 1,
-    "mascota": "Luna",
-    "dueno": "Sofía Rodríguez Salazar",
-    "raza": "Persa",
-    "especie": "Gato"
-  }
-]
-```
-
-**Respuesta de error (`500 Internal Server Error`):**
+**Respuesta paginada (`200 OK`):**
 
 ```json
 {
-  "error": "No se pudo consultar las mascotas"
+  "data": [],
+  "total": 0,
+  "page": 1,
+  "limit": 10,
+  "totalPages": 1
 }
 ```
 
-### Resto de endpoints implementados
+`q` busca por mascota, dueño, raza o especie mediante `ILIKE`. Al activar la paginación, los valores predeterminados son `page=1` y `limit=10`; el tamaño máximo es 50. Por ejemplo, `GET /api/pets` devuelve un arreglo sin paginación; `GET /api/pets?page=1` activa la respuesta paginada.
+
+### Otros endpoints
 
 | Método y ruta | Qué hace | Respuestas |
 | :--- | :--- | :--- |
-| `GET /api/pets?q=texto` | Búsqueda en SQL por mascota, dueño, raza o especie (`ILIKE $1`) | 200 |
-| `GET /api/pets?page=1&limit=10` | Listado paginado en SQL (`LIMIT $2 OFFSET $3` + `COUNT`); responde `{ data, total, page, limit, totalPages }`. Se combina con `q` | 200, 400 |
-| `POST /api/auth/login` | Ingreso: busca un veterinario activo por `email` = `$1` y `professional_card` = `$2` (la base no tiene contraseñas) | 200, 400, 401 |
-| `GET /api/veterinarians/:id/citas` | "Mis citas" del asistente: citas `Programada` del veterinario (`WHERE T1.veterinarian_id = $1`) | 200, 400 |
-| `GET /api/pets/:id` | Una mascota con sus datos para editar | 200, 400, 404 |
-| `POST /api/pets` | Registra una mascota (`INSERT ... VALUES ($1 ... $8) RETURNING *`) | 201, 400, 409 |
-| `PUT /api/pets/:id` | Actualiza una mascota (`UPDATE ... WHERE id = $9`) | 200, 400, 404, 409 |
-| `DELETE /api/pets/:id` | Elimina una mascota; si tiene citas o vacunas responde 409 con mensaje claro | 200, 400, 404, 409 |
-| `GET /api/clients`, `GET /api/breeds` | Listas desplegables del formulario | 200 |
-| `GET /api/reports/citas-programadas`, `/sin-vacunas`, `/especies` | Reportes 1, 2 y 3 | 200 |
+| `POST /api/auth/login` | Ingreso de demostración con correo y tarjeta profesional de un veterinario activo; no es autenticación segura. | 200, 400, 401 |
+| `GET /api/pets?q=texto` | Busca por mascota, dueño, raza o especie (`ILIKE`) en SQL. | 200 |
+| `GET /api/pets?page=1&limit=10` | Lista mascotas paginadas; admite combinar `q`. Responde `{ data, total, page, limit, totalPages }`. | 200, 400 |
+| `GET /api/pets/:id` | Consulta una mascota para ver o editar. | 200, 400, 404 |
+| `POST /api/pets` | Registra una mascota y devuelve la fila creada. | 201, 400, 409 |
+| `PUT /api/pets/:id` | Actualiza una mascota. | 200, 400, 404, 409 |
+| `DELETE /api/pets/:id` | Elimina una mascota; devuelve 409 si tiene citas o vacunas asociadas. | 200, 400, 404, 409 |
+| `GET /api/clients`, `GET /api/breeds` | Listas desplegables del formulario. | 200 |
+| `GET /api/reports/citas-programadas` | Reporte 1: citas programadas, mascotas, dueños y veterinarios. | 200 |
+| `GET /api/reports/sin-vacunas` | Reporte 2: mascotas activas sin vacunas y sus dueños. | 200 |
+| `GET /api/reports/especies` | Reporte 3: totales y pesos por especie. | 200 |
+| `GET /api/reports/razas-frecuentes` | Reporte 4: razas con más de cuatro mascotas activas. | 200 |
+| `GET /api/veterinarians/:id/citas` | Citas programadas del veterinario; se usa desde el asistente Patitas. | 200, 400 |
 
 ---
 
@@ -351,8 +332,9 @@ El diagrama de flujo de usuario define la interacción desde el listado principa
 | :--- | :--- |
 | CRUD de `vetcare.pets` con SQL a mano y parametrizado (`$1..$n`), sin ORM | [`pets.controller.js`](./backend/src/controllers/pets.controller.js) · rutas en [`api/pets.routes.js`](./backend/src/api/pets.routes.js): `GET /api/pets` (JOIN con dueño, raza y especie; `?q=` con `ILIKE $1`), `GET /:id`, `POST`, `PUT /:id`, `DELETE /:id` |
 | Errores de la BD con mensajes claros | Validación antes de consultar (400), 404 si no existe, 409 al eliminar mascota con citas o vacunas; códigos de PostgreSQL en [`errorHandler.js`](./backend/src/middlewares/errorHandler.js) |
-| Pantallas de listado y formulario | [`index.html`](./frontend/index.html) y [`pages/form.html`](./frontend/pages/form.html) (listas de dueños y razas desde la base). Ver [Capturas](#capturas) |
-| 4 preguntas de negocio | En [`sql/reportes.sql`](./sql/reportes.sql), cada una con su consulta |
+| Pantallas de ingreso, inicio, mascotas, formulario y reportes | [`frontend/`](./frontend/). El formulario obtiene dueños y razas desde la API. Ver [Capturas](#capturas) |
+| CRUD documentado | [`sql/crud.sql`](./sql/crud.sql), con las consultas correspondientes al módulo de mascotas |
+| Cuatro preguntas de negocio y reportes | [`sql/reportes.sql`](./sql/reportes.sql) y [`frontend/reportes.html`](./frontend/reportes.html) |
 
 **Preguntas de los reportes**
 
@@ -363,17 +345,21 @@ El diagrama de flujo de usuario define la interacción desde el listado principa
 
 **Retroalimentación del Avance 1:** repo reorganizado en `backend/`, `frontend/`, `database/ddl/`, `docs/` y `sql/`; carpeta `routes` renombrada a `api`; tareas en issues y tablero Kanban, con revisión de un compañero en cada PR.
 
-**Para la entrega final (10 dic):** página con los 4 reportes, `sql/crud.sql`, README completo y demo.
+**Entrega final (10 dic):** la documentación, el CRUD y los cuatro reportes están incluidos en el repositorio. La demostración del equipo y la sustentación de las consultas se realizan según el tablero del proyecto.
 
 ---
 
 ## Capturas
 
-Pantallas funcionando con el backend conectado a la base `vetcare` en Neon (Avance 2).
+Capturas de la aplicación con datos de prueba.
 
-**Listado de mascotas** (`frontend/index.html`): nombres legibles de dueño, raza y especie, buscador y acciones Editar / Eliminar.
+**Listado de mascotas** (`frontend/index.html`): búsqueda por mascota, dueño, raza o especie, estado y acciones de edición y eliminación.
 
-![Listado de mascotas](./docs/screenshots/1-listado.png)
+![Listado de mascotas](./docs/screenshots/mascotas.jpeg)
+
+**Reportes** (`frontend/reportes.html`): acceso a los cuatro reportes SQL.
+
+![Página de reportes](./docs/screenshots/reportes.jpeg)
 
 **Formulario crear / editar** (`frontend/pages/form.html`): listas de dueños y razas cargadas desde la base y validaciones en el navegador.
 
