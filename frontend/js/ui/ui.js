@@ -25,6 +25,8 @@ export function icon(name) {
 export function initShell() {
   initTheme();
   initUser();
+  // Mascota asistente: se carga aparte para no frenar la pantalla
+  import('./assistant.js').then((m) => m.mountAssistant());
 }
 
 export function initTheme() {

@@ -1709,3 +1709,320 @@ a.kpi:hover {
     display: block;
   }
 }
+
+/* =========================================================
+   Patitas: mascota asistente (botón flotante + panel de chat)
+   ========================================================= */
+
+.bot-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom)); /* encima de la barra de pestañas */
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #14b8a6, #0f766e);
+  box-shadow: 0 10px 25px rgba(13, 148, 136, 0.45);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.bot-fab:hover {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.bot-fab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus), 0 10px 25px rgba(13, 148, 136, 0.45);
+}
+
+.bot-fab__face {
+  font-size: 1.8rem;
+  line-height: 1;
+  animation: wag 3s ease-in-out infinite;
+}
+
+/* "Mueve la cabeza" cada tanto */
+@keyframes wag {
+  0%, 80%, 100% {
+    transform: rotate(0);
+  }
+  85% {
+    transform: rotate(-14deg);
+  }
+  90% {
+    transform: rotate(12deg);
+  }
+  95% {
+    transform: rotate(-8deg);
+  }
+}
+
+.bot-hello {
+  position: fixed;
+  right: 5.2rem;
+  bottom: calc(6.3rem + env(safe-area-inset-bottom));
+  z-index: 50;
+  max-width: 220px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: toast-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.6s both;
+}
+
+.bot-panel {
+  position: fixed;
+  right: 0.75rem;
+  left: 0.75rem;
+  bottom: calc(5.2rem + env(safe-area-inset-bottom));
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  height: min(520px, calc(100vh - 7rem));
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: pop 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-origin: bottom right;
+}
+
+.bot-panel[hidden] {
+  display: none;
+}
+
+.bot-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, #0f766e, #115e59);
+}
+
+.bot-panel__title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.bot-panel__title strong {
+  display: block;
+}
+
+.bot-panel__title span:not(.bot-panel__face) {
+  display: block;
+  font-size: 0.75rem;
+  color: #b9e6df;
+}
+
+.bot-panel__face {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 1.4rem;
+}
+
+.bot-panel__close {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bot-panel__log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: var(--bg);
+}
+
+.bot-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.45rem;
+  animation: rise 0.25s ease both;
+}
+
+.bot-msg--user {
+  justify-content: flex-end;
+}
+
+.bot-msg__avatar {
+  font-size: 1.2rem;
+}
+
+.bot-msg__bubble {
+  max-width: 85%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.bot-msg--user .bot-msg__bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+}
+
+.bot-link {
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.bot-list {
+  margin: 0.4rem 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.bot-list__emoji {
+  margin-right: 0.3rem;
+}
+
+.bot-list__meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.bot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-left: 1.7rem;
+}
+
+.bot-chip {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-strong);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.bot-chip:hover {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.bot-typing {
+  display: flex;
+  gap: 4px;
+  padding: 0.75rem 0.9rem;
+}
+
+.bot-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: blink 1s infinite;
+}
+
+.bot-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.bot-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+    transform: translateY(-3px);
+  }
+}
+
+.bot-panel__form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.bot-panel__form .input {
+  min-height: 38px;
+}
+
+/* Tablet y escritorio: sin barra de pestañas abajo */
+@media (min-width: 720px) {
+  .bot-fab {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+
+  .bot-hello {
+    right: 6rem;
+    bottom: 2.2rem;
+  }
+
+  .bot-panel {
+    left: auto;
+    right: 1.5rem;
+    bottom: 6rem;
+    width: 370px;
+  }
+
+  /* Los avisos (toast) suben para no tapar a Patitas */
+  .toasts {
+    bottom: 6rem;
+  }
+}
+
+@media (max-width: 719px) {
+  .toasts {
+    bottom: 10rem;
+  }
+}
+
+.bot-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bot-panel__menu {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bot-panel__menu:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
