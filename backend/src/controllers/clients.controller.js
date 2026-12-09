@@ -8,11 +8,10 @@ const getAllClients = async (req, res, next) => {
         T1.first_name || ' ' || T1.last_name AS nombre,
         T1.document_number AS documento
     FROM
-        vetcare.clients AS T1
+        vetcare.clients T1
     ORDER BY
         T1.first_name,
-        T1.last_name
-    ;
+        T1.last_name;
   `;
 
   try {

@@ -8,14 +8,12 @@ const getAllBreeds = async (req, res, next) => {
         T1.name AS raza,
         T2.name AS especie
     FROM
-        vetcare.breeds AS T1
-    JOIN
-        vetcare.species AS T2
-        ON T2.id = T1.species_id
+        vetcare.breeds T1
+        INNER JOIN vetcare.species T2
+        ON T1.species_id = T2.id
     ORDER BY
         T2.name,
-        T1.name
-    ;
+        T1.name;
   `;
 
   try {
