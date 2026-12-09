@@ -229,7 +229,11 @@ function validatePetPayload(body) {
     if (typeof body.weight_kg !== 'number' && typeof body.weight_kg !== 'string') {
       return { error: 'El peso (weight_kg) debe ser un número mayor que 0' };
     }
-    const parsedWeight = Number(body.weight_kg);
+    const weightText = String(body.weight_kg).trim();
+    if (!/^\d+(?:\.\d{1,2})?$/.test(weightText)) {
+      return { error: 'El peso (weight_kg) debe tener un formato numérico válido con máximo dos decimales' };
+    }
+    const parsedWeight = Number(weightText);
     if (!Number.isFinite(parsedWeight) || parsedWeight <= 0 || parsedWeight > 999.99) {
       return { error: 'El peso (weight_kg) debe ser mayor que 0 y menor o igual a 999.99' };
     }

@@ -161,6 +161,7 @@ const VALIDATORS = {
     if (weightInput.validity.badInput) return 'Escriba un número válido.';
     if (weightInput.value === '') return '';
     const n = Number(weightInput.value);
+    if (!/^\d+(?:\.\d{1,2})?$/.test(weightInput.value)) return 'Use un número con máximo 2 decimales (ej.: 4.5).';
     if (!(n > 0)) return 'El peso debe ser mayor que 0.';
     if (n > 999.99) return 'El peso no puede superar 999.99 kg.';
     return '';
