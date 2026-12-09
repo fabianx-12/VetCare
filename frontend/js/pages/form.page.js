@@ -108,13 +108,114 @@ function readFormData() {
   };
 }
 
+const FIELD_LABELS = {
+  name: 'name',
+  client_id: 'client_id',
+  breed_id: 'breed_id',
+  sex: 'sex',
+  birth_date: 'birth_date',
+  weight_kg: 'weight_kg',
+  color: 'color',
+};
+
+function showFieldError(fieldName, message) {
+  const error = document.getElementById(`${FIELD_LABELS[fieldName]}-error`);
+  if (!error) return;
+  error.textContent = message;
+  error.hidden = false;
+
+  const input = document.getElementById(fieldName);
+  if (input) input.setAttribute('aria-invalid', 'true');
+}
+
+function clearFieldErrors() {
+  for (const fieldName of Object.values(FIELD_LABELS)) {
+    const error = document.getElementById(`${fieldName}-error`);
+    const input = document.getElementById(fieldName);
+    if (error) {
+      error.textContent = '';
+      error.hidden = true;
+    }
+    if (input) input.removeAttribute('aria-invalid');
+  }
+}
+
+function getTodayString() {
+  const now = new Date();
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+function validateForm(data) {
+  clearFieldErrors();
+  const errors = [];
+
+  const name = data.name.trim();
+  if (!name) {
+    errors.push(['name', 'El nombre de la mascota es obligatorio']);
+  } else if (name.length > 60) {
+    errors.push(['name', 'El nombre no puede superar los 60 caracteres']);
+  }
+
+  if (!/^\d+$/.test(data.client_id) || Number(data.client_id) <= 0) {
+    errors.push(['client_id', 'Seleccione un dueño']);
+  }
+
+  if (!/^\d+$/.test(data.breed_id) || Number(data.breed_id) <= 0) {
+    errors.push(['breed_id', 'Seleccione una raza']);
+  }
+
+  if (!['Macho', 'Hembra'].includes(data.sex)) {
+    errors.push(['sex', "Seleccione 'Macho' o 'Hembra'"]);
+  }
+
+  if (data.birth_date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.birth_date)) {
+      errors.push(['birth_date', 'La fecha debe tener formato YYYY-MM-DD']);
+    } else if (data.birth_date > getTodayString()) {
+      errors.push(['birth_date', 'La fecha de nacimiento no puede ser futura']);
+    }
+  }
+
+  if (data.weight_kg !== '') {
+    const weight = Number(data.weight_kg);
+    if (
+      !/^\d+(?:\.\d{1,2})?$/.test(data.weight_kg) ||
+      !Number.isFinite(weight) ||
+      weight <= 0 ||
+      weight > 999.99
+    ) {
+      errors.push(['weight_kg', 'El peso debe ser mayor que 0 y menor o igual a 999.99']);
+    }
+  }
+
+  if (data.color.trim().length > 40) {
+    errors.push(['color', 'El color no puede superar los 40 caracteres']);
+  }
+
+  for (const [fieldName, message] of errors) {
+    showFieldError(fieldName, message);
+  }
+
+  if (errors.length) {
+    document.getElementById(errors[0][0])?.focus();
+  }
+
+  return errors.length === 0;
+}
+
 async function handleSubmit(event) {
   event.preventDefault();
   clearStatus();
-  saveBtn.disabled = true;
 
   try {
     const data = readFormData();
+    if (!validateForm(data)) return;
+
+    saveBtn.disabled = true;
 
     if (petId) {
       await updatePet(petId, data);
