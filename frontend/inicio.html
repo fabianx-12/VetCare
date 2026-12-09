@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VetCare — Inicio</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <!-- Aplica el tema guardado (claro u oscuro) antes de pintar la página -->
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem('vetcare-theme') || 'light';
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="app">
+      <header class="sidebar">
+        <a class="brand" href="./inicio.html" aria-label="VetCare, ir al inicio">
+          <span class="brand__logo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/icons.svg#logo" /></svg></span>
+          <span>
+            <span class="brand__name">VetCare</span>
+            <span class="brand__tag">Clínica veterinaria</span>
+          </span>
+        </a>
+        <nav class="nav" aria-label="Navegación principal">
+          <a href="./inicio.html" class="nav__link nav__link--active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#home" /></svg>Inicio</a>
+          <a href="./index.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#paw" /></svg>Mascotas</a>
+          <a href="./pages/form.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus" /></svg>Registrar</a>
+          <a href="./reportes.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#chart" /></svg>Reportes</a>
+        </nav>
+        <div class="sidebar__footer">
+          <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Cambiar tema"></button>
+        </div>
+      </header>
+
+      <main id="main" class="content">
+        <section class="hero">
+          <div>
+            <p class="eyebrow" style="color: #99f6e4"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#paw" /></svg>Equipo 1 · Gestión de mascotas</p>
+            <h1 class="hero__title">Cuidamos los datos de cada paciente</h1>
+            <p class="hero__text">
+              Registra, busca y actualiza las mascotas de la clínica, y consulta los reportes
+              que salen directamente de la base de datos.
+            </p>
+            <div class="hero__actions">
+              <a href="./index.html" class="btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#paw" /></svg>Ver mascotas</a>
+              <a href="./pages/form.html" class="btn btn--ghost"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus" /></svg>Registrar mascota</a>
+            </div>
+          </div>
+          <div class="hero__art" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="./assets/icons.svg#logo" /></svg>
+          </div>
+        </section>
+
+        <!-- Indicadores: cada número sale de la API (ver inicio.page.js) -->
+        <section class="kpis" aria-label="Resumen">
+          <a class="kpi" href="./index.html">
+            <span class="kpi__icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#paw" /></svg></span>
+            <span id="kpi-mascotas" class="kpi__value">—</span>
+            <span class="kpi__label">Mascotas registradas</span>
+          </a>
+          <div class="kpi">
+            <span class="kpi__icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#users" /></svg></span>
+            <span id="kpi-duenos" class="kpi__value">—</span>
+            <span class="kpi__label">Dueños</span>
+          </div>
+          <a class="kpi" href="./reportes.html#reporte1">
+            <span class="kpi__icon kpi__icon--accent"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#calendar" /></svg></span>
+            <span id="kpi-citas" class="kpi__value">—</span>
+            <span class="kpi__label">Citas programadas</span>
+          </a>
+          <a class="kpi" href="./reportes.html#reporte2">
+            <span class="kpi__icon kpi__icon--accent"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#syringe" /></svg></span>
+            <span id="kpi-sin-vacunas" class="kpi__value">—</span>
+            <span class="kpi__label">Activas sin vacunas</span>
+          </a>
+        </section>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="card__header">
+              <div>
+                <h2 class="card__title">Mascotas activas por especie</h2>
+                <p class="muted">Pasa el cursor o toca una barra para ver el peso promedio.</p>
+              </div>
+              <a href="./reportes.html#reporte3" class="btn btn--secondary btn--small">Ver reporte</a>
+            </div>
+            <div id="inicio-status" class="status status--error" role="alert" hidden></div>
+            <ul id="especies-chart" class="bars" aria-label="Mascotas activas por especie"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card__header">
+              <h2 class="card__title">Accesos rápidos</h2>
+            </div>
+            <ul class="quick-list">
+              <li>
+                <a class="quick" href="./pages/form.html">
+                  <span class="kpi__icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus" /></svg></span>
+                  <span class="quick__text"><strong>Registrar mascota</strong><span>Nuevo paciente con su dueño y raza</span></span>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow-right" /></svg>
+                </a>
+              </li>
+              <li>
+                <a class="quick" href="./index.html">
+                  <span class="kpi__icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#search" /></svg></span>
+                  <span class="quick__text"><strong>Buscar mascotas</strong><span>Por nombre, dueño, raza o especie</span></span>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow-right" /></svg>
+                </a>
+              </li>
+              <li>
+                <a class="quick" href="./reportes.html">
+                  <span class="kpi__icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#chart" /></svg></span>
+                  <span class="quick__text"><strong>Reportes</strong><span>Las 4 consultas SQL del proyecto</span></span>
+                  <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#arrow-right" /></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Notificaciones flotantes de éxito y error -->
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+
+    <script type="module" src="./js/pages/inicio.page.js"></script>
+  </body>
+</html>

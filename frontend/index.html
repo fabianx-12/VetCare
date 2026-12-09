@@ -3,66 +3,120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VetCare — Gestión de Mascotas</title>
+    <title>VetCare — Mascotas</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./css/styles.css" />
+    <!-- Aplica el tema guardado (claro u oscuro) antes de pintar la página -->
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem('vetcare-theme') || 'light';
+    </script>
   </head>
   <body>
-    <header class="topbar">
-      <div class="container topbar__content">
-        <div>
-          <h1 class="brand">VetCare</h1>
-          <p class="subtitle">Sistema de gestión clínica veterinaria</p>
-        </div>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="app">
+      <header class="sidebar">
+        <a class="brand" href="./inicio.html" aria-label="VetCare, ir al inicio">
+          <span class="brand__logo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/icons.svg#logo" /></svg></span>
+          <span>
+            <span class="brand__name">VetCare</span>
+            <span class="brand__tag">Clínica veterinaria</span>
+          </span>
+        </a>
         <nav class="nav" aria-label="Navegación principal">
-          <a href="./index.html" class="nav__link nav__link--active">Mascotas</a>
-          <a href="./reportes.html" class="nav__link">Reportes</a>
+          <a href="./inicio.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#home" /></svg>Inicio</a>
+          <a href="./index.html" class="nav__link nav__link--active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#paw" /></svg>Mascotas</a>
+          <a href="./pages/form.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus" /></svg>Registrar</a>
+          <a href="./reportes.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#chart" /></svg>Reportes</a>
         </nav>
-      </div>
-    </header>
+        <div class="sidebar__footer">
+          <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Cambiar tema"></button>
+        </div>
+      </header>
 
-    <main class="container main-content">
-      <section class="card">
-        <div class="card__header">
+      <main id="main" class="content">
+        <div class="page-head">
           <div>
-            <h2>Listado de Mascotas</h2>
-            <p class="muted">Pacientes registrados con su propietario, raza y especie</p>
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#paw" /></svg>Pacientes</p>
+            <h1 class="page-title">Mascotas</h1>
+            <p class="muted">Pacientes registrados con su dueño, raza y especie.</p>
           </div>
-          <div class="toolbar">
-            <input
-              id="search-input"
-              type="search"
-              class="input"
-              placeholder="Buscar por mascota, dueño, raza o especie..."
-              aria-label="Buscar mascotas"
-            />
-            <button id="reload-btn" type="button" class="btn">Actualizar</button>
-            <a href="./pages/form.html" class="btn">Nueva mascota</a>
-          </div>
+          <a href="./pages/form.html" class="btn"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus" /></svg>Nueva mascota</a>
         </div>
 
-        <div id="status-banner" class="status" hidden></div>
+        <section class="card" aria-labelledby="listado-titulo">
+          <h2 id="listado-titulo" class="sr-only">Listado de mascotas</h2>
+          <div class="toolbar card__toolbar">
+            <label class="search">
+              <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#search" /></svg>
+              <span class="sr-only">Buscar mascotas</span>
+              <!-- La búsqueda la hace el servidor: GET /api/pets?q=texto (ILIKE $1) -->
+              <input
+                id="search-input"
+                type="search"
+                class="input"
+                placeholder="Buscar por mascota, dueño, raza o especie..."
+                autocomplete="off"
+              />
+            </label>
+            <label class="page-size">
+              Mostrar
+              <select id="page-size" class="input">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+            <button id="reload-btn" type="button" class="btn btn--secondary"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#refresh" /></svg>Actualizar</button>
+          </div>
 
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Mascota</th>
-                <th>Dueño</th>
-                <th>Raza</th>
-                <th>Especie</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="pets-tbody">
-              <tr>
-                <td colspan="6" class="table__empty">Cargando mascotas...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+          <div id="status-banner" class="status" role="alert" hidden></div>
+
+          <div class="table-wrapper">
+            <table class="table table--cards pets-table">
+              <thead>
+                <tr>
+                  <th>Mascota</th>
+                  <th>Dueño</th>
+                  <th>Raza</th>
+                  <th>Especie</th>
+                  <th>Sexo</th>
+                  <th>Estado</th>
+                  <th><span class="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody id="pets-tbody"></tbody>
+            </table>
+          </div>
+
+          <!-- Paginación: la arma pets.page.js con los datos que manda el servidor -->
+          <nav class="pager" aria-label="Paginación del listado">
+            <p id="pager-info" class="pager__info" aria-live="polite"></p>
+            <div id="pager-pages" class="pager__pages"></div>
+          </nav>
+        </section>
+
+        <!-- Confirmación antes de eliminar (requisito del docente) -->
+        <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title">
+          <form method="dialog">
+            <div class="modal__body">
+              <div class="modal__icon"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#trash" /></svg></div>
+              <h2 id="confirm-title" class="modal__title">¿Eliminar mascota?</h2>
+              <p id="confirm-text" class="muted"></p>
+            </div>
+            <div class="modal__actions">
+              <button value="cancel" class="btn btn--secondary">Cancelar</button>
+              <button value="confirm" class="btn btn--danger">Sí, eliminar</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+    </div>
+
+    <!-- Notificaciones flotantes de éxito y error -->
+    <div id="toasts" class="toasts" aria-live="polite"></div>
 
     <script type="module" src="./js/pages/pets.page.js"></script>
   </body>
