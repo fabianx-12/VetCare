@@ -11,9 +11,9 @@ import { speciesEmoji, getUser } from './ui.js';
 // Rutas de las pantallas, calculadas desde este archivo (sirve en / y en /pages/)
 const page = (path) => new URL(`../../${path}`, import.meta.url).href;
 
-// Imágenes de Patitas (diseño entregado por el equipo, optimizadas a .webp)
-const IMG_FACE = new URL('../../assets/patitas/patitas-cara.webp', import.meta.url).href;
-const IMG_FULL = new URL('../../assets/patitas/patitas.webp', import.meta.url).href;
+// Imágenes de Patitas (dibujo SVG animado: parpadea, mueve cola y orejas)
+const IMG_FACE = new URL('../../assets/patitas/patitas-cara.svg', import.meta.url).href;
+const IMG_FULL = new URL('../../assets/patitas/patitas.svg', import.meta.url).href;
 
 // Imagen decorativa (alt vacío: el lector de pantalla ya lee el texto)
 function img(src, className) {
