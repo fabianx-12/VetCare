@@ -2,16 +2,14 @@ const pool = require('../config/pool');
 
 // GET /api/pets -> listado de mascotas con dueño, raza y especie
 // GET /api/pets?q=texto -> mismo listado filtrado por mascota, dueño, raza o especie
-const getAllPets = async (req, res, next) => {
-  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+// GET /api/pets?page=2&limit=10 -> una página del listado (LIMIT/OFFSET en SQL)
+//   Con page o limit responde { data, total, page, limit, totalPages }.
+//   Sin ellos responde el arreglo completo, como antes.
+const MAX_PAGE_SIZE = 50;
 
-  const sql = `
-    SELECT
-        T1.id,
-        T1.name AS mascota,
-        T2.first_name || ' ' || T2.last_name AS dueno,
-        T3.name AS raza,
-        T4.name AS especie
+// Parte común de las dos consultas (FROM + WHERE): se escribe una sola vez
+// para que el conteo y la página usen exactamente el mismo filtro.
+const PETS_FROM_WHERE = `
     FROM
         vetcare.pets T1
         INNER JOIN vetcare.clients T2
@@ -25,17 +23,78 @@ const getAllPets = async (req, res, next) => {
         OR (T2.first_name || ' ' || T2.last_name) ILIKE $1
         OR T3.name ILIKE $1
         OR T4.name ILIKE $1
+`;
+
+const getAllPets = async (req, res, next) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  const wantsPage = req.query.page !== undefined || req.query.limit !== undefined;
+
+  let page = 1;
+  let limit = MAX_PAGE_SIZE;
+  if (wantsPage) {
+    page = req.query.page === undefined ? 1 : parsePositiveInt(req.query.page);
+    limit = req.query.limit === undefined ? 10 : parsePositiveInt(req.query.limit);
+    if (!page) {
+      return res.status(400).json({ error: 'El número de página (page) debe ser un entero positivo' });
+    }
+    if (!limit || limit > MAX_PAGE_SIZE) {
+      return res.status(400).json({ error: `El tamaño de página (limit) debe ser un entero entre 1 y ${MAX_PAGE_SIZE}` });
+    }
+  }
+
+  const selectSql = `
+    SELECT
+        T1.id,
+        T1.name AS mascota,
+        T2.first_name || ' ' || T2.last_name AS dueno,
+        T3.name AS raza,
+        T4.name AS especie,
+        T1.sex AS sexo,
+        T1.is_active AS activa
+    ${PETS_FROM_WHERE}
     ORDER BY
         T1.id
   `;
 
+  // Conteo total (con el mismo filtro) para saber cuántas páginas hay
+  const countSql = `
+    SELECT
+        COUNT(T1.id) AS total
+    ${PETS_FROM_WHERE}
+  `;
+
+  // Página: LIMIT = cuántas filas, OFFSET = cuántas saltar. También van como $2 y $3
+  const pageSql = `${selectSql}
+    LIMIT $2
+    OFFSET $3
+  `;
+
   try {
     // El % va en el valor, no en el SQL. Sin texto queda '%%' y devuelve todo
-    const result = await pool.query(sql, [`%${q}%`]);
-    res.json(result.rows);
+    const search = `%${q}%`;
+
+    if (!wantsPage) {
+      const result = await pool.query(selectSql, [search]);
+      return res.json(result.rows);
+    }
+
+    const offset = (page - 1) * limit;
+    const [countResult, pageResult] = await Promise.all([
+      pool.query(countSql, [search]),
+      pool.query(pageSql, [search, limit, offset]),
+    ]);
+    const total = Number(countResult.rows[0].total);
+
+    return res.json({
+      data: pageResult.rows,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    });
   } catch (error) {
     error.publicMessage = 'No se pudo consultar las mascotas';
-    next(error);
+    return next(error);
   }
 };
 

@@ -30,7 +30,9 @@ SELECT
     T1.name AS mascota,
     T2.first_name || ' ' || T2.last_name AS dueno,
     T3.name AS raza,
-    T4.name AS especie
+    T4.name AS especie,
+    T1.sex AS sexo,
+    T1.is_active AS activa
 FROM
     vetcare.pets T1
     INNER JOIN vetcare.clients T2
@@ -46,6 +48,65 @@ WHERE
     OR T4.name ILIKE $1
 ORDER BY
     T1.id;
+
+-- ---------------------------------------------------------------------
+--  1b. LISTADO PAGINADO - GET /api/pets?page=2&limit=10 (también con &q=)
+--     (pets.controller.js: getAllPets)
+--
+--  Son dos consultas con el MISMO FROM y WHERE de la consulta 1:
+--  a) El total de filas que cumplen la búsqueda (para saber cuántas
+--     páginas hay): COUNT es una función de agregado.
+--  b) Solo las filas de la página pedida:
+--     LIMIT $2  = cuántas filas traer (tamaño de página: 10, 20 o 50)
+--     OFFSET $3 = cuántas filas saltar = (página - 1) * tamaño
+--     Ej.: página 3 de 10 filas -> LIMIT 10 OFFSET 20 (filas 21 a 30).
+--  El servidor valida page y limit (enteros, limit máximo 50) antes de
+--  consultar, y los envía parametrizados como $2 y $3.
+-- ---------------------------------------------------------------------
+
+-- a) Total de mascotas que cumplen la búsqueda
+SELECT
+    COUNT(T1.id) AS total
+FROM
+    vetcare.pets T1
+    INNER JOIN vetcare.clients T2
+    ON T1.client_id = T2.id
+    INNER JOIN vetcare.breeds T3
+    ON T1.breed_id = T3.id
+    INNER JOIN vetcare.species T4
+    ON T3.species_id = T4.id
+WHERE
+    T1.name ILIKE $1
+    OR (T2.first_name || ' ' || T2.last_name) ILIKE $1
+    OR T3.name ILIKE $1
+    OR T4.name ILIKE $1;
+
+-- b) Una página del listado
+SELECT
+    T1.id,
+    T1.name AS mascota,
+    T2.first_name || ' ' || T2.last_name AS dueno,
+    T3.name AS raza,
+    T4.name AS especie,
+    T1.sex AS sexo,
+    T1.is_active AS activa
+FROM
+    vetcare.pets T1
+    INNER JOIN vetcare.clients T2
+    ON T1.client_id = T2.id
+    INNER JOIN vetcare.breeds T3
+    ON T1.breed_id = T3.id
+    INNER JOIN vetcare.species T4
+    ON T3.species_id = T4.id
+WHERE
+    T1.name ILIKE $1
+    OR (T2.first_name || ' ' || T2.last_name) ILIKE $1
+    OR T3.name ILIKE $1
+    OR T4.name ILIKE $1
+ORDER BY
+    T1.id
+LIMIT $2
+OFFSET $3;
 
 
 -- ---------------------------------------------------------------------

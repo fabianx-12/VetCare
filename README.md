@@ -322,6 +322,9 @@ curl http://localhost:3000/api/pets
 | Método y ruta | Qué hace | Respuestas |
 | :--- | :--- | :--- |
 | `GET /api/pets?q=texto` | Búsqueda en SQL por mascota, dueño, raza o especie (`ILIKE $1`) | 200 |
+| `GET /api/pets?page=1&limit=10` | Listado paginado en SQL (`LIMIT $2 OFFSET $3` + `COUNT`); responde `{ data, total, page, limit, totalPages }`. Se combina con `q` | 200, 400 |
+| `POST /api/auth/login` | Ingreso: busca un veterinario activo por `email` = `$1` y `professional_card` = `$2` (la base no tiene contraseñas) | 200, 400, 401 |
+| `GET /api/veterinarians/:id/citas` | "Mis citas" del asistente: citas `Programada` del veterinario (`WHERE T1.veterinarian_id = $1`) | 200, 400 |
 | `GET /api/pets/:id` | Una mascota con sus datos para editar | 200, 400, 404 |
 | `POST /api/pets` | Registra una mascota (`INSERT ... VALUES ($1 ... $8) RETURNING *`) | 201, 400, 409 |
 | `PUT /api/pets/:id` | Actualiza una mascota (`UPDATE ... WHERE id = $9`) | 200, 400, 404, 409 |

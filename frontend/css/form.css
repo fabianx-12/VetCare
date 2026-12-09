@@ -1,20 +1,81 @@
 /* Estilos del formulario de mascotas (se usa junto con styles.css) */
 
-:root {
-  --success-bg: #f0fdf4;
-  --success-text: #166534;
-  --success-border: #bbf7d0;
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.form-card {
-  max-width: 760px;
-  margin: 0 auto;
+.back-link:hover {
+  color: var(--brand);
+}
+
+.back-link svg.icon {
+  width: 16px;
+  height: 16px;
+}
+
+.req {
+  color: var(--accent);
+}
+
+/* Formulario + vista previa: una columna en celular, dos en escritorio */
+.form-layout {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1000px) {
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .preview {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.form-layout > .card {
+  margin-bottom: 0;
+}
+
+.form-section {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.form-section legend {
+  margin-bottom: 0.9rem;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 1rem 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .field--full {
+    grid-column: 1 / -1;
+  }
 }
 
 .field {
@@ -23,21 +84,10 @@
   gap: 0.35rem;
 }
 
-.field label {
+.field label,
+.field__label {
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.field .input {
-  min-width: 0;
-  width: 100%;
-  background: #ffffff;
-  color: var(--text);
-}
-
-.field .input:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
 }
 
 .field__hint {
@@ -47,62 +97,202 @@
 }
 
 .field__error {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
   margin: 0;
-  font-size: 0.8rem;
-  color: var(--error-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--danger);
 }
 
-/* Se agrega con JavaScript cuando un campo no es válido */
-.input--invalid {
-  border-color: var(--error-text);
-  background: var(--error-bg);
+.field__error[hidden] {
+  display: none;
 }
 
-.field--check {
+/* Campo con error: borde de color y una pequeña sacudida */
+.input[aria-invalid='true'],
+.choice[aria-invalid='true'] .choice__option span {
+  border-color: var(--danger);
+}
+
+.input[aria-invalid='true'] {
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* Campo válido (después de tocarlo) */
+.input.is-valid {
+  border-color: var(--success);
+}
+
+/* Sexo: dos botones grandes (radio) */
+.choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.choice__option input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice__option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.choice__option span:hover {
+  border-color: var(--brand);
+}
+
+.choice__option input:checked + span {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.choice__option input:focus-visible + span {
+  box-shadow: var(--focus);
+}
+
+/* Interruptor "Mascota activa" */
+.field--switch {
   justify-content: center;
 }
 
-.check {
-  display: flex;
+.switch {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 500;
+  gap: 0.7rem;
   cursor: pointer;
+  font-weight: 600;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+}
+
+.switch__track {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background-color 0.2s;
+}
+
+.switch__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.switch input:checked + .switch__track {
+  background: var(--brand);
+}
+
+.switch input:checked + .switch__track::after {
+  transform: translateX(20px);
+}
+
+.switch input:focus-visible + .switch__track {
+  box-shadow: var(--focus);
 }
 
 .form-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
 }
 
-.form-actions .btn {
-  font: inherit;
-  font-weight: 500;
-  line-height: 1.5;
-}
-
-.btn--secondary {
-  background: #ffffff;
-  color: var(--text);
-  border: 1px solid var(--border);
-  text-decoration: none;
-  display: inline-block;
-}
-
-.btn--secondary:hover {
-  background: #f9fafb;
-}
-
-.status--success {
-  background: var(--success-bg);
-  color: var(--success-text);
-  border: 1px solid var(--success-border);
-}
-
-@media (max-width: 600px) {
-  .form-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 639px) {
+  .form-actions .btn {
+    flex: 1;
   }
+}
+
+/* Vista previa de la ficha */
+.preview__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0.3rem 0 1.1rem;
+}
+
+.avatar--lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  font-size: 2.1rem;
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.avatar--lg.is-bouncing {
+  transform: scale(1.15) rotate(-6deg);
+}
+
+.preview__name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  word-break: break-word;
+}
+
+.preview__list {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+}
+
+.preview__list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.preview__list > div:last-child {
+  border-bottom: 0;
+}
+
+.preview__list dt {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.preview__list dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
 }

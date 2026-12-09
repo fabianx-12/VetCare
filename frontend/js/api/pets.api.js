@@ -9,6 +9,16 @@ export function getPets(q = '') {
   return apiRequest(`/pets?q=${encodeURIComponent(texto)}`);
 }
 
+// GET /api/pets?q=texto&page=2&limit=10 -> una página del listado.
+// El servidor responde { data, total, page, limit, totalPages }
+// (LIMIT y OFFSET se calculan en SQL, no en el navegador).
+export function getPetsPage({ q = '', page = 1, limit = 10 } = {}) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+  const texto = q.trim();
+  if (texto) params.set('q', texto);
+  return apiRequest(`/pets?${params.toString()}`);
+}
+
 // DELETE /api/pets/:id -> elimina una mascota.
 // Si la mascota tiene citas o vacunas, el servidor responde 409
 // y apiRequest lanza un Error con el mensaje que mandó el servidor.

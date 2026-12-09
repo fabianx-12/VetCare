@@ -4,151 +4,205 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VetCare — Reportes</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./css/styles.css" />
+    <!-- Antes de pintar: si no hay sesión, ir a la pantalla de ingreso; y aplicar el tema guardado -->
+    <script>
+      if (!sessionStorage.getItem('vetcare-user')) location.replace('./ingreso.html');
+      document.documentElement.dataset.theme = localStorage.getItem('vetcare-theme') || 'light';
+    </script>
   </head>
   <body>
-    <header class="topbar">
-      <div class="container topbar__content">
-        <div>
-          <h1 class="brand">VetCare</h1>
-          <p class="subtitle">Sistema de gestión clínica veterinaria</p>
-        </div>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <div class="app">
+      <header class="sidebar">
+        <a class="brand" href="./inicio.html" aria-label="VetCare, ir al inicio">
+          <span class="brand__logo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/icons.svg#logo" /></svg></span>
+          <span>
+            <span class="brand__name">VetCare</span>
+            <span class="brand__tag">Clínica veterinaria</span>
+          </span>
+        </a>
         <nav class="nav" aria-label="Navegación principal">
-          <a href="./index.html" class="nav__link">Mascotas</a>
-          <a href="./reportes.html" class="nav__link nav__link--active">Reportes</a>
+          <a href="./inicio.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#home" /></svg>Inicio</a>
+          <a href="./index.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#paw" /></svg>Mascotas</a>
+          <a href="./pages/form.html" class="nav__link"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus" /></svg>Registrar</a>
+          <a href="./reportes.html" class="nav__link nav__link--active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#chart" /></svg>Reportes</a>
         </nav>
-      </div>
-    </header>
+        <div class="sidebar__footer">
+          <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Cambiar tema"></button>
+        </div>
+      </header>
 
-    <main class="container main-content">
-      <!-- Reporte 1: JOIN de 4 tablas (pets, appointments, veterinarians, clients) -->
-      <section class="card">
-        <div class="card__header">
+      <main id="main" class="content">
+        <div class="page-head">
           <div>
-            <h2>Reporte 1: Citas programadas</h2>
-            <p class="muted">¿Qué citas están programadas, de qué mascota, con qué veterinario y a qué teléfono se llama al dueño para confirmarlas?</p>
-            <p class="muted"><strong>Tipo de consulta:</strong> JOIN de 4 tablas (pets, appointments, veterinarians, clients)</p>
+            <p class="eyebrow"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#chart" /></svg>Consultas SQL</p>
+            <h1 class="page-title">Reportes</h1>
+            <p class="muted">Cuatro preguntas de negocio respondidas con SQL escrito a mano (sin subconsultas).</p>
           </div>
         </div>
 
-        <div id="reporte1-status" class="status" hidden></div>
+        <nav class="report-tabs" aria-label="Ir a un reporte">
+          <a href="#reporte1">1 · Citas programadas <span id="tab1-count" class="count">…</span></a>
+          <a href="#reporte2">2 · Sin vacunas <span id="tab2-count" class="count">…</span></a>
+          <a href="#reporte3">3 · Por especie <span id="tab3-count" class="count">…</span></a>
+          <a href="#reporte4">4 · Razas frecuentes <span id="tab4-count" class="count">…</span></a>
+        </nav>
 
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Cita</th>
-                <th>Fecha y hora</th>
-                <th>Mascota</th>
-                <th>Dueño</th>
-                <th>Teléfono dueño</th>
-                <th>Veterinario</th>
-                <th>Motivo</th>
-              </tr>
-            </thead>
-            <tbody id="reporte1-tbody">
-              <tr>
-                <td colspan="7" class="table__empty">Cargando reporte...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Reporte 2: LEFT JOIN (mascotas sin vacunas) -->
-      <section class="card">
-        <div class="card__header">
-          <div>
-            <h2>Reporte 2: Mascotas activas sin vacunas</h2>
-            <p class="muted">¿Qué mascotas activas no tienen ninguna vacuna registrada y quién es su dueño para contactarlo?</p>
-            <p class="muted"><strong>Tipo de consulta:</strong> LEFT JOIN (mascotas sin vacunas)</p>
+        <section id="reporte1" class="card report">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title"><span class="report__number">1</span>Citas programadas</h2>
+              <p class="report__question">¿Qué citas están programadas, de qué mascota, con qué veterinario y a qué teléfono se llama al dueño para confirmarlas?</p>
+              <div class="report__meta">
+                <span class="badge badge--brand">JOIN de 4 tablas</span>
+                <span id="reporte1-count" class="badge">Cargando...</span>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div id="reporte2-status" class="status" hidden></div>
+          <div id="reporte1-status" class="status" role="alert" hidden></div>
 
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Mascota</th>
-                <th>Dueño</th>
-                <th>Teléfono dueño</th>
-              </tr>
-            </thead>
-            <tbody id="reporte2-tbody">
-              <tr>
-                <td colspan="4" class="table__empty">Cargando reporte...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Reporte 3: Función de agregado + GROUP BY -->
-      <section class="card">
-        <div class="card__header">
-          <div>
-            <h2>Reporte 3: Mascotas activas por especie</h2>
-            <p class="muted">¿Cuántas mascotas activas hay de cada especie y cuál es su peso promedio, mínimo y máximo?</p>
-            <p class="muted"><strong>Tipo de consulta:</strong> Función de agregado + GROUP BY</p>
+          <div id="reporte1-table" class="table-wrapper">
+            <table class="table table--cards">
+              <thead>
+                <tr>
+                    <th>Cita</th>
+                    <th>Fecha y hora</th>
+                    <th>Mascota</th>
+                    <th>Dueño</th>
+                    <th>Teléfono dueño</th>
+                    <th>Veterinario</th>
+                    <th>Motivo</th>
+                </tr>
+              </thead>
+              <tbody id="reporte1-tbody">
+                <tr>
+                  <td colspan="7" class="table__empty">Cargando reporte...</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
 
-        <div id="reporte3-status" class="status" hidden></div>
-
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Especie</th>
-                <th>Total mascotas</th>
-                <th>Peso promedio (kg)</th>
-                <th>Peso mínimo (kg)</th>
-                <th>Peso máximo (kg)</th>
-              </tr>
-            </thead>
-            <tbody id="reporte3-tbody">
-              <tr>
-                <td colspan="5" class="table__empty">Cargando reporte...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Reporte 4: GROUP BY + HAVING -->
-      <section class="card">
-        <div class="card__header">
-          <div>
-            <h2>Reporte 4: Razas más frecuentes</h2>
-            <p class="muted">¿Qué razas tienen más de 4 mascotas activas y cuál es su peso promedio?</p>
-            <p class="muted"><strong>Tipo de consulta:</strong> GROUP BY + HAVING</p>
+        <section id="reporte2" class="card report">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title"><span class="report__number">2</span>Mascotas activas sin vacunas</h2>
+              <p class="report__question">¿Qué mascotas activas no tienen ninguna vacuna registrada y quién es su dueño para contactarlo?</p>
+              <div class="report__meta">
+                <span class="badge badge--brand">LEFT JOIN</span>
+                <span id="reporte2-count" class="badge">Cargando...</span>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div id="reporte4-status" class="status" hidden></div>
+          <div id="reporte2-status" class="status" role="alert" hidden></div>
 
-        <div class="table-wrapper">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Raza</th>
-                <th>Especie</th>
-                <th>Total mascotas</th>
-                <th>Peso promedio (kg)</th>
-              </tr>
-            </thead>
-            <tbody id="reporte4-tbody">
-              <tr>
-                <td colspan="4" class="table__empty">Cargando reporte...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+          <div id="reporte2-table" class="table-wrapper">
+            <table class="table table--cards">
+              <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Mascota</th>
+                    <th>Dueño</th>
+                    <th>Teléfono dueño</th>
+                </tr>
+              </thead>
+              <tbody id="reporte2-tbody">
+                <tr>
+                  <td colspan="4" class="table__empty">Cargando reporte...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="reporte3" class="card report">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title"><span class="report__number">3</span>Mascotas activas por especie</h2>
+              <p class="report__question">¿Cuántas mascotas activas hay de cada especie y cuál es su peso promedio, mínimo y máximo?</p>
+              <div class="report__meta">
+                <span class="badge badge--brand">Función de agregado + GROUP BY</span>
+                <span id="reporte3-count" class="badge">Cargando...</span>
+              </div>
+            </div>
+              <div class="segmented" role="group" aria-label="Forma de ver el reporte 3">
+                <button type="button" data-view="chart" data-report="reporte3" aria-pressed="true">Gráfico</button>
+                <button type="button" data-view="table" data-report="reporte3" aria-pressed="false">Tabla</button>
+              </div>
+          </div>
+
+          <div id="reporte3-status" class="status" role="alert" hidden></div>
+
+          <ul id="reporte3-chart" class="bars" aria-label="Mascotas activas por especie"></ul>
+          <div id="reporte3-table" class="table-wrapper" hidden>
+            <table class="table">
+              <thead>
+                <tr>
+                    <th>Especie</th>
+                    <th class="num">Total mascotas</th>
+                    <th class="num">Peso promedio (kg)</th>
+                    <th class="num">Peso mínimo (kg)</th>
+                    <th class="num">Peso máximo (kg)</th>
+                </tr>
+              </thead>
+              <tbody id="reporte3-tbody">
+                <tr>
+                  <td colspan="5" class="table__empty">Cargando reporte...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="reporte4" class="card report">
+          <div class="card__header">
+            <div>
+              <h2 class="card__title"><span class="report__number">4</span>Razas más frecuentes</h2>
+              <p class="report__question">¿Qué razas tienen más de 4 mascotas activas y cuál es su peso promedio?</p>
+              <div class="report__meta">
+                <span class="badge badge--brand">GROUP BY + HAVING</span>
+                <span id="reporte4-count" class="badge">Cargando...</span>
+              </div>
+            </div>
+              <div class="segmented" role="group" aria-label="Forma de ver el reporte 4">
+                <button type="button" data-view="chart" data-report="reporte4" aria-pressed="true">Gráfico</button>
+                <button type="button" data-view="table" data-report="reporte4" aria-pressed="false">Tabla</button>
+              </div>
+          </div>
+
+          <div id="reporte4-status" class="status" role="alert" hidden></div>
+
+          <ul id="reporte4-chart" class="bars" aria-label="Razas más frecuentes"></ul>
+          <div id="reporte4-table" class="table-wrapper" hidden>
+            <table class="table">
+              <thead>
+                <tr>
+                    <th>Raza</th>
+                    <th>Especie</th>
+                    <th class="num">Total mascotas</th>
+                    <th class="num">Peso promedio (kg)</th>
+                </tr>
+              </thead>
+              <tbody id="reporte4-tbody">
+                <tr>
+                  <td colspan="4" class="table__empty">Cargando reporte...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Notificaciones flotantes de éxito y error -->
+    <div id="toasts" class="toasts" aria-live="polite"></div>
 
     <script type="module" src="./js/pages/reports.page.js"></script>
   </body>
