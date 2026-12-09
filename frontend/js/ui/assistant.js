@@ -334,7 +334,10 @@ function handleText(text) {
 function toggle(open) {
   const isOpen = open ?? panel.hidden;
   panel.hidden = !isOpen;
-  document.querySelector('.bot-fab').setAttribute('aria-expanded', String(isOpen));
+  const fab = document.querySelector('.bot-fab');
+  fab.setAttribute('aria-expanded', String(isOpen));
+  // Con el chat abierto, el perrito de la esquina se esconde (aparece dentro del chat)
+  fab.classList.toggle('is-hidden', isOpen);
   document.querySelector('.bot-hello')?.remove();
   if (isOpen) {
     if (!log.childElementCount) greet();
@@ -368,9 +371,10 @@ export function mountAssistant() {
   fab.type = 'button';
   fab.setAttribute('aria-label', 'Abrir asistente Patitas');
   fab.setAttribute('aria-expanded', 'false');
+  // Patitas de cuerpo entero siempre visible en la esquina: al tocarlo abre el chat
   const tilt = el('span', 'bot-fab__tilt');
-  tilt.appendChild(img(IMG_FACE, 'bot-fab__face'));
-  fab.appendChild(tilt);
+  tilt.appendChild(img(IMG_FULL, 'bot-fab__face'));
+  fab.append(tilt, el('span', 'bot-fab__shadow'));
   // La cara del botón "mira" hacia el mouse en toda la pantalla
   document.addEventListener('mousemove', (e) => tiltTowards(fab, e, 25));
 
