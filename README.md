@@ -20,6 +20,7 @@
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Instalación y puesta en marcha](#instalación-y-puesta-en-marcha)
 - [Documentación de la API](#documentación-de-la-api)
+- [Manuales y diccionario de datos](#manuales-y-diccionario-de-datos)
 - [Flujo funcional y manejo de errores](#flujo-funcional-y-manejo-de-errores)
 - [Entrega Avance 2](#entrega-avance-2-8-dic)
 - [Capturas](#capturas)
@@ -155,6 +156,7 @@ VetCare/
 ├── database/ddl/                    # Roles, esquema, datos semilla y permisos
 ├── docs/
 │   ├── diagrams/                    # Arquitectura, modelo ER y flujo
+│   ├── manuals/                     # Manuales y diccionario de datos
 │   └── screenshots/                 # Capturas de las pantallas
 ├── sql/
 │   ├── crud.sql                     # Consultas del CRUD documentadas
@@ -312,6 +314,12 @@ curl "http://localhost:3000/api/pets?q=luna&page=1&limit=10"
 | `GET /api/reports/especies` | Reporte 3: totales y pesos por especie. | 200 |
 | `GET /api/reports/razas-frecuentes` | Reporte 4: razas con más de cuatro mascotas activas. | 200 |
 | `GET /api/veterinarians/:id/citas` | Citas programadas del veterinario; se usa desde el asistente Patitas. | 200, 400 |
+
+---
+
+## Manuales y diccionario de datos
+
+La carpeta [`docs/manuals/`](./docs/manuals/) reúne la documentación técnica y de usuario, además del catálogo de datos de la base de datos. Consulta su [índice](./docs/manuals/README.md) para acceder a cada archivo.
 
 ---
 
